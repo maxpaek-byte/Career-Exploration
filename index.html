@@ -633,13 +633,40 @@
             }
         }
 
-        function getDemoFallback(jobText, interactionCount) {
+function getDemoFallback(jobText, interactionCount) {
             return new Promise((resolve) => {
                 setTimeout(() => {
                     let key = Object.keys(DEMO_DATA).find(k => jobText.includes(k));
+
+                    // 목록에 없는 직업을 입력했을 때, 무작위가 아니라 입력한 직업을 그대로 사용하도록 수정
                     if (!key) {
-                        const keys = Object.keys(DEMO_DATA);
-                        key = keys[Math.floor(Math.random() * keys.length)];
+                        if (interactionCount < 2) {
+                            resolve({
+                                stage: "question",
+                                question: `${jobText}에 관심이 있구나! 🤩 정말 멋진 직업이야! 혹시 그 직업에 관심이 생긴 특별한 이유가 있어?`,
+                                placeholder: "이유를 말해줘! (건너뛰어도 돼)",
+                                skip_button: "잘 모르겠어 (건너뛰기)"
+                            });
+                        } else {
+                            resolve({
+                                stage: "result",
+                                job_name: jobText,
+                                job_emoji: "✨",
+                                job_description: "미래가 정말 기대되는 멋진 직업이야!",
+                                ai_replacement_score: 50,
+                                ai_score_reason: "AI 도구를 잘 활용하면 훨씬 더 멋진 결과를 만들 수 있을 거야! AI는 너의 훌륭한 조수가 될 거란다.",
+                                main_tasks: ["관련 지식 탐구하고 공부하기", "새로운 아이디어 내기", "사람들과 따뜻하게 소통하기"],
+                                future_changes: {
+                                    disappearing: "계산기나 컴퓨터가 할 수 있는 단순 반복 작업",
+                                    new_emerging: "AI 도구를 활용해 더 창의적인 아이디어를 내는 일",
+                                    still_important: "사람만이 할 수 있는 공감, 배려, 리더십"
+                                },
+                                study_now: ["관련된 책 많이 읽기", "다양한 경험해보고 일기 쓰기", "친구들과 협동하는 법 배우기"],
+                                study_later: ["원하는 분야의 전문 지식 공부하기", "디지털 기술과 외국어 익히기"],
+                                related_jobs: ["AI 전문가", "크리에이터", "데이터 분석가"]
+                            });
+                        }
+                        return;
                     }
 
                     if (interactionCount < 2) {

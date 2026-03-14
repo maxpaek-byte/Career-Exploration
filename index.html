@@ -357,7 +357,7 @@
 
     <script>
         // --- System Data ---
-        let API_KEY = localStorage.getItem('gemini_api_key') || 'AIzaSyA6dPdz9dZuEeLfnYQZr2DS-Q5c48I8_-Y';
+        let API_KEY = 'AIzaSyA6dPdz9dZuEeLfnYQZr2DS-Q5c48I8_-Y';
         let isDemoMode = false;
         let chatHistory = [];
         let searchHistoryTags = new Set();
@@ -535,46 +535,22 @@
                 processApiResponse(response, typingId);
             } catch (error) {
                 console.error(error);
-                updateMessage(typingId, "앗! 코봇이 머리에 통신 에러가 생겼어 삐리릿 ⚡<br>다시 한번 말해주겠니? (데모 모드로 전환할게!)");
+                // 구글 서버가 보낸 진짜 에러 메시지를 화면에 빨간색으로 출력합니다.
+                updateMessage(typingId, `앗! 통신 에러가 발생했어 삐리릿 ⚡<br><br><strong class="text-red-500 text-sm">에러 원인: ${error.message}</strong><br><br>API 키를 다시 확인해 줘! (데모 모드로 전환할게)`);
                 isDemoMode = true;
                 inputEl.disabled = false;
+                
+                // 에러 발생 시 이번 입력값을 히스토리에서 빼주어야 다음 요청 시 Role이 꼬이지 않습니다.
+                chatHistory.pop(); 
             }
         }
 
-        function skipQuestion() {
-            appendUserMessage("잘 모르겠어 (건너뛰기)");
-            chatHistory.push({ role: "user", content: "잘 모르겠어. 그냥 결과를 바로 보여줘." });
-            
-            const inputEl = document.getElementById('user-input');
-            inputEl.disabled = true;
-            document.getElementById('skip-btn-container').classList.add('hidden');
-            
-            const typingId = appendBotMessage("", true);
-            
-            callGeminiApi(chatHistory).then(response => {
-                processApiResponse(response, typingId);
-            }).catch(e => {
-                console.error(e);
-                isDemoMode = true;
-                processApiResponse(null, typingId);
-            });
-        }
-
-        function updateMessage(id, html) {
-            const el = document.getElementById(id);
-            if(el) {
-                el.querySelector('.chat-bubble-bot').innerHTML = html;
-            }
-        }
-
-        // --- API Integration (Gemini) ---
         async function callGeminiApi(messages) {
             if (isDemoMode) {
                 return getDemoFallback(currentJobInput, messages.length);
             }
 
             try {
-                // Gemini API 형식에 맞게 메시지 변환 (assistant -> model)
                 const geminiContents = messages.map(msg => ({
                     role: msg.role === 'assistant' ? 'model' : 'user',
                     parts: [{ text: msg.content }]
@@ -592,7 +568,7 @@
                         contents: geminiContents,
                         generationConfig: {
                             temperature: 0.7,
-                            responseMimeType: "application/json" // Gemini에게 JSON 반환을 강제함
+                            responseMimeType: "application/json"
                         }
                     })
                 });
@@ -600,13 +576,13 @@
                 if (!response.ok) {
                     const errorData = await response.json();
                     console.error("Gemini API Error:", errorData);
-                    throw new Error('API request failed');
+                    // 구글 API의 상세 에러 내용을 추출해서 던집니다.
+                    throw new Error(errorData.error?.message || `HTTP Error ${response.status}`);
                 }
 
                 const data = await response.json();
                 const rawText = data.candidates[0].content.parts[0].text;
                 
-                // 대화 기록에 추가
                 chatHistory.push({ role: "assistant", content: rawText });
                 
                 return parseJsonSafely(rawText);

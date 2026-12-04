@@ -225,7 +225,7 @@
 
                 <article class="card lift p-6 md:p-7 flex flex-col items-center text-center" id="card-gauge" style="border:3px solid transparent">
                     <h3 class="text-2xl text-navy mb-1"><span class="text-accent">AI</span>가 대신할 수 있는 일</h3>
-                    <p class="text-sm text-ink/65 mb-3">이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.<br>코봇의 예상일 뿐, 정답은 아니에요!</p>
+                    <p id="ai-gauge-note" class="text-sm text-ink/65 mb-3">이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.<br>코봇의 예상일 뿐, 정답은 아니에요!</p>
                     <svg viewBox="0 0 36 36" class="circular-chart w-40 h-40">
                         <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                         <path class="circle" id="ai-gauge-path" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
@@ -242,6 +242,11 @@
                 <article class="card lift p-6"><h4 class="text-xl text-navy mb-4 bg-mist inline-block px-4 py-1 rounded-full">🌱 초등학생 때 할 일</h4><ul id="study-now" class="space-y-3 text-ink text-lg"></ul></article>
                 <article class="card lift p-6"><h4 class="text-xl text-navy mb-4 bg-blush inline-block px-4 py-1 rounded-full">🌿 중고등학교 때 준비</h4><ul id="study-later" class="space-y-3 text-ink text-lg"></ul></article>
                 <article class="card lift p-6"><h4 class="text-xl text-navy mb-4">관련된 직업도 알아볼까요?</h4><div id="related-jobs" class="flex flex-wrap gap-3"></div></article>
+                <article class="card lift p-6 md:col-span-2 lg:col-span-3" style="background:#F6F9FC">
+                    <h4 class="text-xl text-navy mb-2">📚 이 결과의 출처</h4>
+                    <p class="text-sm text-ink/65 mb-3">코봇은 아래 자료를 참고해서 설명해요. 미국 자료는 한국과 다를 수 있어요.</p>
+                    <ul id="sources-list" class="space-y-1.5 text-ink/85"></ul>
+                </article>
             </div>
 
             <div class="flex flex-col sm:flex-row justify-center gap-3 md:gap-4">
@@ -260,6 +265,7 @@
         // 자주 고르는 직업은 미리 만들어 둔 결과를 바로 보여 줘요. (API 호출 없음, 점수도 항상 같아요)
         const JOB_PRESETS = {
             "의사": {
+                soc_code: "29-1215.00", onet_title_en: "Family Medicine Physicians",
                 stage: "result", job_name: "의사", job_emoji: "🩺",
                 job_description: "아픈 사람을 진찰하고 치료해서 건강을 되찾게 도와주는 직업이에요!",
                 ai_replacement_score: 20,
@@ -271,6 +277,7 @@
                 related_jobs: ["간호사", "약사", "의학 연구원"]
             },
             "선생님": {
+                soc_code: "25-2021.00", onet_title_en: "Elementary School Teachers, Except Special Education",
                 stage: "result", job_name: "선생님", job_emoji: "🍎",
                 job_description: "학생들이 배우고 자라도록 가르치고 이끌어 주는 직업이에요!",
                 ai_replacement_score: 20,
@@ -282,6 +289,7 @@
                 related_jobs: ["상담 교사", "교육 콘텐츠 기획자", "유치원 선생님"]
             },
             "게임 개발자": {
+                soc_code: "15-1255.01", onet_title_en: "Video Game Designers",
                 stage: "result", job_name: "게임 개발자", job_emoji: "🎮",
                 job_description: "재미있는 게임을 기획하고 프로그램으로 만드는 직업이에요!",
                 ai_replacement_score: 45,
@@ -293,6 +301,7 @@
                 related_jobs: ["프로그래머", "게임 기획자", "애니메이터"]
             },
             "유튜버": {
+                soc_code: "27-2012.00", onet_title_en: "Producers and Directors",
                 stage: "result", job_name: "유튜버", job_emoji: "🎬",
                 job_description: "영상을 기획하고 찍고 편집해서 사람들과 나누는 직업이에요!",
                 ai_replacement_score: 35,
@@ -305,6 +314,7 @@
             }
         };
 
+        const ANTHROPIC_SOURCE = { name: 'Anthropic 연구: AI가 일자리에 미치는 영향 (2026)', url: 'https://www.anthropic.com/research/labor-market-impacts' };
         const normalizeJob = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
         const PRESET_BY_KEY = Object.fromEntries(Object.entries(JOB_PRESETS).map(([k, v]) => [normalizeJob(k), v]));
         const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -381,8 +391,20 @@
             if (isFirst) {
                 const preset = PRESET_BY_KEY[normalizeJob(messages[0].content)];
                 if (preset) {
-                    await sleep(500);
-                    const text = JSON.stringify(preset);
+                    const result = { ...preset, sources: [ANTHROPIC_SOURCE] };
+                    // 공개 자료(Will Robots Take My Job?) 점수가 있으면 그걸 씀. 실패하면 미리 만든 점수 그대로.
+                    try {
+                        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000);
+                        const r = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+                            body: JSON.stringify({ scoreFor: { soc: preset.soc_code, title: preset.onet_title_en } }) });
+                        clearTimeout(t);
+                        const d = await r.json();
+                        if (r.ok && Number.isFinite(d.score) && d.source) {
+                            result.ai_replacement_score = d.score; result.ai_score_source = d.source;
+                            result.sources = [{ name: `Will Robots Take My Job? '${d.source.occupation}' (미국 직업 기준)`, url: d.source.url }, ANTHROPIC_SOURCE];
+                        }
+                    } catch (e) { /* 미리 만든 점수 사용 */ }
+                    const text = JSON.stringify(result);
                     chatHistory.push({ role: "assistant", content: text });
                     return JSON.parse(text);
                 }
@@ -444,7 +466,42 @@
             }
         }
 
+        const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } };
+
+        // 점수 아래 안내: 공개 자료 점수인지, 코봇의 예상인지 알려 줌
+        function renderScoreNote(src) {
+            const note = document.getElementById('ai-gauge-note'); note.textContent = '';
+            const url = src && safeUrl(src.url);
+            if (url) {
+                note.append('미국 직업 자료 ');
+                const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'underline text-accent';
+                a.textContent = `Will Robots Take My Job? '${src.occupation}'`; note.append(a);
+                note.append(' 기준 자동화 위험도예요. 한국과 다를 수 있어요.');
+            } else {
+                note.append('이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.'); note.append(document.createElement('br'));
+                note.append('코봇의 예상일 뿐, 정답은 아니에요!');
+            }
+        }
+
+        function renderSources(list) {
+            const ul = document.getElementById('sources-list'); ul.innerHTML = '';
+            const items = (Array.isArray(list) && list.length ? list : [ANTHROPIC_SOURCE]).slice(0, 5);
+            items.forEach(src => {
+                const url = safeUrl(src.url); const li = document.createElement('li');
+                li.append('• ');
+                if (url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'underline text-accent'; a.textContent = src.name; li.appendChild(a); }
+                else li.append(String(src.name || ''));
+                ul.appendChild(li);
+            });
+            if (!(Array.isArray(list) && list.some(x => /커리어넷/.test(x.name)))) {
+                const li = document.createElement('li'); li.className = 'text-sm text-ink/60';
+                li.textContent = '• 직업 설명은 코봇(Gemini)이 정리한 내용이에요. 더 자세한 정보는 커리어넷(career.go.kr)에서 찾아볼 수 있어요.';
+                ul.appendChild(li);
+            }
+        }
+
         function renderResultCards(data) {
+            renderSources(data.sources);
             const container = document.getElementById('result-container'); container.classList.remove('hidden'); container.classList.add('flex');
             if (window.observeReveal) { indexStagger(container); observeReveal(container); }
             setJobArt(data.job_name, data.job_emoji); document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";
@@ -474,6 +531,7 @@
                 container.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 animateGauge(Math.max(0, Math.min(100, Number(data.ai_replacement_score) || 0)));
                 document.getElementById('ai-gauge-reason').innerText = data.ai_score_reason;
+                renderScoreNote(data.ai_score_source);
             }, 300);
         }
 

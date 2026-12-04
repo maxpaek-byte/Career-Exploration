@@ -5,6 +5,8 @@
 // - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
 // - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
 
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr } from '../lib/sources.js';
+
 const MODEL = 'gemini-2.5-flash';
 
 const SYSTEM_PROMPT = `당신은 '코봇'이라는 귀엽고 친절한 로봇 캐릭터입니다.
@@ -26,7 +28,10 @@ ai_replacement_score는 "이 직업이 하는 일 중 AI가 대신할 수 있는
 - 점수를 높이는 일: 정해진 규칙대로 하는 반복 작업, 문서·숫자·자료 정리, 번역, 정보 찾기
 - 점수를 낮추는 일: 사람을 직접 돌보고 마음을 살피는 일, 현장에서 몸을 쓰는 일, 새로운 아이디어, 책임지는 최종 판단
 - 기준점: 0~30 = 사람이 꼭 필요한 일이 대부분 (예: 소방관, 상담 교사, 간호사) / 31~60 = AI와 함께 일함 (예: 게임 개발자, 기자) / 61~100 = AI가 많은 부분을 도움 (예: 단순 자료 입력원, 번역가)
-- ai_score_reason에는 어떤 일은 AI가 도울 수 있고 어떤 일은 사람이 해야 하는지 함께 쓰기.
+- ai_score_reason에는 어떤 일은 AI가 도울 수 있고 어떤 일은 사람이 해야 하는지 함께 쓰기. 점수 숫자는 쓰지 않기(점수는 공개 자료로 바뀔 수 있음).
+- onet_title_en / soc_code: 이 직업과 가장 가까운 미국 O*NET 직업명(영어)과 O*NET-SOC 코드(예: "Firefighters", "33-2011.00"). 모르면 빈 문자열.
+
+${ANTHROPIC_RESEARCH.summary}
 
 [study_now / study_later]
 - study_now: 초등학생이 지금 할 수 있는 일 (학교 과목, 독서, 체험, 습관)
@@ -47,7 +52,9 @@ ai_replacement_score는 "이 직업이 하는 일 중 AI가 대신할 수 있는
   "future_changes": { "disappearing": "줄어드는 일", "new_emerging": "새로 생기는 역할", "still_important": "여전히 중요한 것" } (result일때만),
   "study_now": ["초등학생 때 할 일1", "할 일2", "할 일3"] (result일때만),
   "study_later": ["중고등학교 때 준비할 일1", "할 일2"] (result일때만),
-  "related_jobs": ["관련직업1", "관련직업2"] (result일때만)
+  "related_jobs": ["관련직업1", "관련직업2"] (result일때만),
+  "onet_title_en": "가장 가까운 미국 O*NET 직업명 (result일때만)",
+  "soc_code": "O*NET-SOC 코드 (result일때만)"
 }`;
 
 // ---- 아동 안전: Gemini에 보내기 전에 걸러냄 ----
@@ -204,7 +211,13 @@ export default async function handler(req, res) {
     };
 
     try {
-        const { job, messages } = req.body || {};
+        const { job, messages, scoreFor } = req.body || {};
+
+        // 0) 미리 만든 직업 카드용: Gemini 없이 공개 자료 점수만 찾아 줌
+        if (scoreFor && typeof scoreFor === 'object') {
+            const wr = await lookupWr(String(scoreFor.soc || '').slice(0, 12), String(scoreFor.title || '').slice(0, 80)).catch(() => null);
+            return res.status(200).json(wr ? { score: Math.round(wr.risk), source: { name: 'Will Robots Take My Job?', occupation: wr.name, url: wr.url } } : { score: null });
+        }
 
         // 1) 첫 질문(직업 이름만): 저장된 결과가 있으면 바로 돌려줌
         if (typeof job === 'string' && job.trim()) {
@@ -219,8 +232,14 @@ export default async function handler(req, res) {
             let pending = inFlight.get(key);
             if (!pending) {
                 if (rateLimited(clientIp(req))) return tooMany();
-                pending = callGemini(apiKey, [{ role: 'user', parts: [{ text: job.trim().slice(0, 100) }] }])
-                    .then((text) => { if (isResult(text)) cacheSet(key, text); return text; }) // 추가 질문은 저장하지 않음
+                pending = (async () => {
+                    const jobText = job.trim().slice(0, 100);
+                    const careerNet = await lookupCareerNet(jobText); // 키가 없거나 못 찾으면 null
+                    let text = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + careerNetPrompt(careerNet) }] }]);
+                    text = await attachSources(text, { careerNet });
+                    if (isResult(text)) cacheSet(key, text); // 추가 질문은 저장하지 않음
+                    return text;
+                })()
                     .finally(() => inFlight.delete(key));
                 inFlight.set(key, pending);
             }
@@ -243,7 +262,7 @@ export default async function handler(req, res) {
             role: msg.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: String(msg.content || '').slice(0, msg.role === 'assistant' ? 4000 : 300) }]
         }));
-        const text = await callGemini(apiKey, geminiContents);
+        const text = await attachSources(await callGemini(apiKey, geminiContents));
         return res.status(200).json({ result: text });
 
     } catch (error) {

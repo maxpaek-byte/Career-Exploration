@@ -5,7 +5,7 @@
 // - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
 // - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
 
-import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr, findExposure } from '../lib/sources.js';
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr, findExposure, resolveOccupation, sourcesStatus } from '../lib/sources.js';
 
 const MODEL = 'gemini-2.5-flash';
 
@@ -30,6 +30,9 @@ ai_replacement_score는 "이 직업이 하는 일 중 AI가 대신할 수 있는
 - 기준점: 0~30 = 사람이 꼭 필요한 일이 대부분 (예: 소방관, 상담 교사, 간호사) / 31~60 = AI와 함께 일함 (예: 게임 개발자, 기자) / 61~100 = AI가 많은 부분을 도움 (예: 단순 자료 입력원, 번역가)
 - ai_score_reason에는 어떤 일은 AI가 도울 수 있고 어떤 일은 사람이 해야 하는지 함께 쓰기. 점수 숫자는 쓰지 않기(점수는 공개 자료로 바뀔 수 있음).
 - onet_title_en / soc_code: 이 직업과 가장 가까운 미국 O*NET 직업명(영어)과 O*NET-SOC 코드(예: "Firefighters", "33-2011.00"). 모르면 빈 문자열.
+  · 그 직업의 대표적인 실무자를 고르세요. 직업 이름에 '관리자·감독·대표'가 없으면 Managers/Supervisors/Chief 직업을 고르지 마세요.
+  · 넓은 직업은 가장 흔한 세부 직업을 고르세요. 예: 과학자 → "Biological Scientists, All Other"(19-1029.00), 요리사 → "Cooks, Restaurant"(35-2014.00), 가수 → "Musicians and Singers"(27-2042.00).
+  · 직업명과 코드가 서로 같은 직업이어야 해요.
 
 ${ANTHROPIC_RESEARCH.summary}
 
@@ -116,12 +119,14 @@ function cacheGet(key) {
     const hit = cache.get(key);
     if (!hit) return null;
     if (Date.now() - hit.at > CACHE_TTL_MS) { cache.delete(key); return null; }
-    return hit.text;
+    return hit;
 }
 
-function cacheSet(key, text) {
+// Gemini 원문(text)과 커리어넷 자료를 저장하고, 출처·점수는 보여 줄 때마다 새로 붙임
+// (공개 자료를 잠깐 못 불러왔을 때 점수·출처가 빠진 결과가 7일 동안 남지 않게)
+function cacheSet(key, text, careerNet) {
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // 가장 오래된 것부터 정리
-    cache.set(key, { text, at: Date.now() });
+    cache.set(key, { text, careerNet, at: Date.now() });
 }
 
 // ---- Gemini 호출 + 자동 재시도 ----
@@ -187,6 +192,10 @@ const isResult = (text) => {
 
 export default async function handler(req, res) {
     // POST 요청만 허용
+    // 상태 확인용: 공개 자료를 잘 불러오고 있는지 (비밀 정보는 내보내지 않음)
+    if (req.method === 'GET' && req.query && req.query.status !== undefined) {
+        return res.status(200).json(await sourcesStatus());
+    }
     if (req.method !== 'POST') {
         return res.status(405).json({ error: '허용되지 않는 접근입니다.' });
     }
@@ -215,7 +224,7 @@ export default async function handler(req, res) {
 
         // 0) 미리 만든 직업 카드용: Gemini 없이 공개 자료 점수만 찾아 줌
         if (scoreFor && typeof scoreFor === 'object') {
-            const soc = String(scoreFor.soc || '').slice(0, 12), title = String(scoreFor.title || '').slice(0, 80);
+            const { soc, title } = resolveOccupation(String(scoreFor.soc || '').slice(0, 12), String(scoreFor.title || '').slice(0, 80));
             const wr = await lookupWr(soc, title).catch(() => null);
             const exposure = findExposure(soc, title);
             return res.status(200).json({
@@ -232,7 +241,7 @@ export default async function handler(req, res) {
 
             const key = normalizeJob(job);
             const saved = cacheGet(key);
-            if (saved) return res.status(200).json({ result: saved, cached: true });
+            if (saved) return res.status(200).json({ result: await attachSources(saved.text, { careerNet: saved.careerNet, jobQuery: job }), cached: true });
 
             let pending = inFlight.get(key);
             if (!pending) {
@@ -240,10 +249,9 @@ export default async function handler(req, res) {
                 pending = (async () => {
                     const jobText = job.trim().slice(0, 100);
                     const careerNet = await lookupCareerNet(jobText); // 키가 없거나 못 찾으면 null
-                    let text = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + careerNetPrompt(careerNet) }] }]);
-                    text = await attachSources(text, { careerNet });
-                    if (isResult(text)) cacheSet(key, text); // 추가 질문은 저장하지 않음
-                    return text;
+                    const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + careerNetPrompt(careerNet) }] }]);
+                    if (isResult(raw)) cacheSet(key, raw, careerNet); // 추가 질문은 저장하지 않음
+                    return attachSources(raw, { careerNet, jobQuery: jobText });
                 })()
                     .finally(() => inFlight.delete(key));
                 inFlight.set(key, pending);

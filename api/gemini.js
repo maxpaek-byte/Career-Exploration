@@ -7,7 +7,7 @@
 
 const MODEL = 'gemini-2.5-flash';
 
-const SYSTEM_PROMPT = `당신은 '코봇이'라는 귀엽고 친절한 로봇 캐릭터입니다.
+const SYSTEM_PROMPT = `당신은 '코봇'이라는 귀엽고 친절한 로봇 캐릭터입니다.
 한국 초등학교 5~6학년 학생들의 진로 탐색을 도와줍니다.
 
 [말투]
@@ -67,9 +67,9 @@ const BAD_WORDS = ['씨발', '시발', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '
 const reply = (question, placeholder = '궁금한 직업을 알려줘!') =>
     JSON.stringify({ stage: 'question', question, placeholder, skip_button: '건너뛰기' });
 
-const PII_REPLY = reply('앗, 전화번호나 이메일 같은 개인정보는 코봇이에게 알려주지 않아도 돼요! 🔒 궁금한 직업 이름만 알려줄래요?');
+const PII_REPLY = reply('앗, 전화번호나 이메일 같은 개인정보는 코봇에게 알려주지 않아도 돼요! 🔒 궁금한 직업 이름만 알려줄래요?');
 const BAD_WORD_REPLY = reply('고운 말로 다시 물어봐 줄래요? 😊 어떤 직업이 궁금한지 알려줘!');
-const BLOCKED_REPLY = reply('음... 그 이야기는 코봇이가 도와주기 어려워요 🙏 대신 관심 있는 직업을 하나 알려줄래요?');
+const BLOCKED_REPLY = reply('음... 그 이야기는 코봇이 도와주기 어려워요 🙏 대신 관심 있는 직업을 하나 알려줄래요?');
 const TOO_LONG_REPLY = reply('조금만 짧게 말해 줄래요? ✂️ 직업 이름이나 한두 문장이면 충분해요!');
 
 function screenInput(text) {

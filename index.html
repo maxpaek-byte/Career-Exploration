@@ -133,26 +133,62 @@
         let chatHistory = [];
         let currentJobInput = "";
 
-        const SYSTEM_PROMPT = `당신은 '코봇이'라는 귀엽고 친절한 로봇 캐릭터입니다.
-한국 초등학교 5~6학년 학생들의 진로 탐색을 도와줍니다.
-규칙: 항상 한국어로, 쉬운 단어, 친근한 해요체 사용. 이모지 적극 활용. 긍정적 표현 사용. 사용자가 질문한 직업에 대해서만 정확히 답변.
-답변은 아래 JSON 형식으로만 반환하세요.
-{
-  "stage": "question" 혹은 "result",
-  "question": "추가 질문 내용 (stage가 question일때만)",
-  "placeholder": "입력창 힌트 (question일때만)",
-  "skip_button": "건너뛰기 버튼 (question일때만)",
-  "job_name": "직업명 (result일때만)",
-  "job_emoji": "관련 이모지 (result일때만)",
-  "job_description": "직업 한 줄 설명 (result일때만)",
-  "ai_replacement_score": 숫자(0-100) (result일때만),
-  "ai_score_reason": "점수에 대한 이유 (result일때만)",
-  "main_tasks": ["하는 일1", "하는 일2", "하는 일3"] (result일때만),
-  "future_changes": { "disappearing": "줄어드는 일", "new_emerging": "새로 생기는 역할", "still_important": "여전히 중요한 것" } (result일때만),
-  "study_now": ["지금 할 일1", "할 일2", "할 일3"] (result일때만),
-  "study_later": ["나중에 할 일1", "할 일2"] (result일때만),
-  "related_jobs": ["관련직업1", "관련직업2"] (result일때만)
-}`;
+        // 시스템 프롬프트는 서버(api/gemini.js)로 옮겼어요. 브라우저에서 바꿔 보낼 수 없어요.
+
+        // 자주 고르는 직업은 미리 만들어 둔 결과를 바로 보여 줘요. (API 호출 없음, 점수도 항상 같아요)
+        const JOB_PRESETS = {
+            "의사": {
+                stage: "result", job_name: "의사", job_emoji: "🩺",
+                job_description: "아픈 사람을 진찰하고 치료해서 건강을 되찾게 도와주는 직업이에요!",
+                ai_replacement_score: 20,
+                ai_score_reason: "AI가 사진을 보고 병을 빨리 찾아 줄 수는 있지만, 환자의 이야기를 듣고 마음을 살피며 최종 치료를 결정하는 건 사람 의사의 몫이에요.",
+                main_tasks: ["환자를 만나 아픈 곳을 진찰해요", "검사 결과를 보고 병을 찾아내요", "약이나 수술로 병을 치료해요"],
+                future_changes: { disappearing: "진료 기록 정리, 간단한 검사 결과 확인 같은 반복 업무", new_emerging: "AI 진단 도구를 다루고 결과를 판단하는 의사", still_important: "환자와의 대화, 공감, 책임 있는 판단" },
+                study_now: ["과학 시간에 우리 몸에 대해 열심히 배우기", "친구의 이야기를 끝까지 들어 주는 연습하기", "궁금한 건 책이나 자료로 찾아보는 습관 들이기"],
+                study_later: ["생명과학·화학 공부를 깊이 하기", "봉사 활동으로 다른 사람을 돕는 경험 쌓기"],
+                related_jobs: ["간호사", "약사", "의학 연구원"]
+            },
+            "선생님": {
+                stage: "result", job_name: "선생님", job_emoji: "🍎",
+                job_description: "학생들이 배우고 자라도록 가르치고 이끌어 주는 직업이에요!",
+                ai_replacement_score: 20,
+                ai_score_reason: "AI가 문제를 내고 채점하는 일은 도와줄 수 있지만, 학생 한 명 한 명을 이해하고 응원하는 건 사람 선생님만 할 수 있어요.",
+                main_tasks: ["수업을 준비하고 가르쳐요", "학생들의 고민을 듣고 도와줘요", "학생들이 얼마나 자랐는지 살펴봐요"],
+                future_changes: { disappearing: "시험 채점, 출석·서류 정리 같은 반복 업무", new_emerging: "AI 학습 도구로 학생마다 맞춤 수업을 설계하는 선생님", still_important: "학생과의 관계, 마음을 살피는 일, 함께 생활하며 가르치는 일" },
+                study_now: ["친구에게 내가 아는 것을 쉽게 설명해 보기", "여러 과목을 골고루 공부하기", "모둠 활동에서 친구들을 도와주기"],
+                study_later: ["가르치고 싶은 과목을 깊이 공부하기", "동생이나 친구 공부 도우미 활동해 보기"],
+                related_jobs: ["상담 교사", "교육 콘텐츠 기획자", "유치원 선생님"]
+            },
+            "게임 개발자": {
+                stage: "result", job_name: "게임 개발자", job_emoji: "🎮",
+                job_description: "재미있는 게임을 기획하고 프로그램으로 만드는 직업이에요!",
+                ai_replacement_score: 45,
+                ai_score_reason: "AI가 코드나 그림을 빠르게 만들어 주지만, 어떤 게임이 재미있을지 생각해 내고 완성하는 건 사람의 아이디어가 필요해요. AI와 함께 일하게 될 거예요.",
+                main_tasks: ["게임 규칙과 이야기를 기획해요", "코딩으로 게임을 만들어요", "테스트하며 버그를 고쳐요"],
+                future_changes: { disappearing: "단순한 코드 작성, 반복적인 그림·효과 제작", new_emerging: "AI로 게임 캐릭터와 세계를 만드는 AI 게임 디자이너", still_important: "새로운 재미를 떠올리는 창의력, 팀워크" },
+                study_now: ["블록 코딩(엔트리, 스크래치)으로 작은 게임 만들어 보기", "수학 문제를 끝까지 풀어 보는 끈기 기르기", "좋아하는 게임이 왜 재미있는지 적어 보기"],
+                study_later: ["파이썬 같은 프로그래밍 언어 배우기", "친구들과 팀을 이뤄 게임 만들기 대회 나가 보기"],
+                related_jobs: ["프로그래머", "게임 기획자", "애니메이터"]
+            },
+            "유튜버": {
+                stage: "result", job_name: "유튜버", job_emoji: "🎬",
+                job_description: "영상을 기획하고 찍고 편집해서 사람들과 나누는 직업이에요!",
+                ai_replacement_score: 35,
+                ai_score_reason: "AI가 편집이나 자막을 도와줄 수 있지만, 나만의 이야기와 개성, 시청자와의 소통은 사람만 만들 수 있어요. AI와 함께 일하게 될 거예요.",
+                main_tasks: ["영상 주제를 정하고 기획해요", "영상을 찍고 편집해요", "시청자의 댓글을 읽고 소통해요"],
+                future_changes: { disappearing: "자막 달기, 단순 편집 같은 반복 작업", new_emerging: "AI 편집 도구로 새로운 형식의 영상을 만드는 크리에이터", still_important: "나만의 아이디어, 정확한 정보 전달, 저작권과 예절 지키기" },
+                study_now: ["관심 있는 주제를 정해 짧게 발표해 보기", "글쓰기로 이야기 구성 연습하기", "인터넷 예절과 개인정보 지키는 법 배우기"],
+                study_later: ["영상 촬영·편집 프로그램 다뤄 보기", "학교 방송부나 동아리 활동해 보기"],
+                related_jobs: ["PD", "영상 편집자", "아나운서"]
+            }
+        };
+
+        const normalizeJob = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+        const PRESET_BY_KEY = Object.fromEntries(Object.entries(JOB_PRESETS).map(([k, v]) => [normalizeJob(k), v]));
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        const WAIT_MESSAGE = "코봇이가 잠깐 생각 중이야 ⏳<br>친구들이 한꺼번에 물어봐서 조금만 기다려 줘!";
+        const BUSY_MESSAGE = "코봇이가 지금 너무 바빠요 😵‍💫<br>조금 뒤에 다시 물어봐 줄래?";
+        class BusyError extends Error {}
 
         window.onload = () => { createStars(); };
 
@@ -197,11 +233,11 @@
             const typingId = appendBotMessage("", true);
 
             try {
-                const response = await callGeminiApi(chatHistory);
+                const response = await callGeminiApi(chatHistory, () => updateMessage(typingId, WAIT_MESSAGE));
                 processApiResponse(response, typingId);
             } catch (error) {
                 console.error(error);
-                updateMessage(typingId, `앗! 통신 에러가 발생했어 삐리릿 ⚡<br><span class="text-red-500 font-bold">${error.message}</span><br>새로고침 해서 다시 시도해 줄래?`);
+                updateMessage(typingId, errorHtml(error));
                 chatHistory.pop(); inputEl.disabled = false;
             }
         }
@@ -212,31 +248,60 @@
             document.getElementById('skip-btn-container').classList.add('hidden');
             const typingId = appendBotMessage("", true);
             
-            callGeminiApi(chatHistory).then(response => { processApiResponse(response, typingId); })
-            .catch(error => { updateMessage(typingId, `앗! 통신 에러 ⚡<br><span class="text-red-500">${error.message}</span>`); chatHistory.pop(); inputEl.disabled = false; });
+            callGeminiApi(chatHistory, () => updateMessage(typingId, WAIT_MESSAGE)).then(response => { processApiResponse(response, typingId); })
+            .catch(error => { updateMessage(typingId, errorHtml(error)); chatHistory.pop(); inputEl.disabled = false; });
         }
 
         function updateMessage(id, html) { const el = document.getElementById(id); if(el) el.querySelector('.chat-bubble-bot').innerHTML = html; }
 
         // 브라우저에서 직접 구글로 가지 않고, 우리가 만든 /api/gemini 서버로 요청을 보냅니다.
-        async function callGeminiApi(messages) {
-            const response = await fetch('/api/gemini', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    messages: messages,
-                    systemPrompt: SYSTEM_PROMPT
-                })
-            });
+        // 첫 질문(직업 이름)은 { job } 으로 보내서 서버에 저장된 결과를 재사용해요.
+        // 요청이 몰리면(429) 잠깐 기다렸다가 자동으로 다시 시도해요.
+        async function callGeminiApi(messages, onWait) {
+            const isFirst = messages.length === 1;
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || '서버 통신 에러');
+            if (isFirst) {
+                const preset = PRESET_BY_KEY[normalizeJob(messages[0].content)];
+                if (preset) {
+                    await sleep(500);
+                    const text = JSON.stringify(preset);
+                    chatHistory.push({ role: "assistant", content: text });
+                    return JSON.parse(text);
+                }
             }
 
-            chatHistory.push({ role: "assistant", content: data.result });
-            return parseJsonSafely(data.result);
+            const body = JSON.stringify(isFirst ? { job: messages[0].content } : { messages });
+            const MAX_CLIENT_RETRIES = 4;
+
+            for (let attempt = 0; ; attempt++) {
+                let response, data;
+                try {
+                    response = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+                    data = await response.json().catch(() => ({}));
+                } catch (networkError) {
+                    response = { ok: false, status: 0 }; data = {};
+                }
+
+                if (response.ok) {
+                    chatHistory.push({ role: "assistant", content: data.result });
+                    return parseJsonSafely(data.result);
+                }
+
+                const busy = response.status === 429 || response.status === 503 || response.status === 504 || data.busy;
+                if (busy && attempt < MAX_CLIENT_RETRIES) {
+                    if (onWait) onWait(attempt);
+                    const waitSec = Math.min(20, data.retryAfter || 4 + attempt * 3);
+                    await sleep(waitSec * 1000 + Math.random() * 2000); // 학생들이 동시에 다시 보내지 않도록 조금씩 어긋나게
+                    continue;
+                }
+                if (busy) throw new BusyError(BUSY_MESSAGE);
+                throw new Error(data.error || '서버 통신 에러');
+            }
+        }
+
+        function errorHtml(error) {
+            if (error instanceof BusyError) return BUSY_MESSAGE;
+            return `앗! 통신 에러가 발생했어 삐리릿 ⚡<br><span class="text-red-500 font-bold">${error.message}</span><br>새로고침 해서 다시 시도해 줄래?`;
         }
 
         function parseJsonSafely(text) {
@@ -281,7 +346,13 @@
             (data.study_later || []).forEach(item => { studyLaterUl.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-green-500 mr-3 mt-1 text-sm"></i> <span>${item}</span></li>`; });
 
             const relatedContainer = document.getElementById('related-jobs'); relatedContainer.innerHTML = '';
-            (data.related_jobs || []).forEach(job => { relatedContainer.innerHTML += `<button onclick="selectJob('${job}')" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-bold border border-gray-300 btn-hover hover:bg-purple-100 hover:text-purple-700 hover:border-purple-300">${job}</button>`; });
+            (data.related_jobs || []).forEach(job => {
+                const btn = document.createElement('button');
+                btn.className = "bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-bold border border-gray-300 btn-hover hover:bg-purple-100 hover:text-purple-700 hover:border-purple-300";
+                btn.textContent = job;
+                btn.onclick = () => { resetSearch(); selectJob(job); }; // 새 탐험으로 시작해야 저장된 결과를 다시 쓸 수 있어요
+                relatedContainer.appendChild(btn);
+            });
 
             setTimeout(() => {
                 container.scrollIntoView({ behavior: 'smooth', block: 'start' });

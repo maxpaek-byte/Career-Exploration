@@ -3,170 +3,329 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>미래 직업 탐험대 🚀</title>
+    <title>미래 직업 탐험대</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { theme: { extend: { colors: { primary: '#6D28D9', secondary: '#10B981', accent: '#FBBF24', dark: '#1E1B4B' }, fontFamily: { 'jua': ['Jua', 'sans-serif'] } } } }
+        tailwind.config = { theme: { extend: { colors: { navy: '#1D4F7C', ink: '#24364A', mist: '#E4ECF4', band: '#C9D8E8', blush: '#F7E3E5', rose: '#E7A3A8', accent: '#2F7BC0', coral: '#C9555E' }, fontFamily: { 'jua': ['Jua', 'sans-serif'], 'body': ['"Gowun Dodum"', 'sans-serif'] } } } }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Jua', sans-serif; background: linear-gradient(135deg, #2E1065, #4C1D95, #1E1B4B); color: #fff; min-height: 100vh; overflow-x: hidden; }
-        .star { position: absolute; background-color: white; border-radius: 50%; animation: twinkle infinite ease-in-out; z-index: 0; }
-        @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
-        .float { animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
-        .fade-in-up { opacity: 0; transform: translateY(20px); animation: fadeInUp 0.6s ease-out forwards; }
-        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #1E1B4B; } ::-webkit-scrollbar-thumb { background: #6D28D9; border-radius: 4px; }
-        .chat-bubble-bot { background-color: #ffffff; color: #1F2937; border-radius: 20px 20px 20px 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .chat-bubble-user { background-color: #FBBF24; color: #78350F; border-radius: 20px 20px 0 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        /* 색: 참고 PDF의 차분한 하늘색·분홍, 남색 글씨 */
+        :root { --navy: #1D4F7C; --ink: #24364A; --mist: #E4ECF4; --band: #C9D8E8; --blush: #F7E3E5; --rose: #E7A3A8; --accent: #2F7BC0; --coral: #C9555E; --t: 0.2s; }
+        html { scroll-behavior: smooth; }
+        /* 스크롤 스냅: 섹션 근처에서 멈추면 섹션 시작에 맞춤 (긴 결과 화면도 끝까지 읽을 수 있게 proximity) */
+        @media (min-width: 640px) { html { scroll-snap-type: y proximity; } }
+        .snap { scroll-snap-align: start; scroll-margin-top: 16px; }
+        body { font-family: 'Gowun Dodum', sans-serif; background: var(--mist); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+        h1, h2, h3, h4, button, .font-jua { font-family: 'Jua', sans-serif; }
+
+        /* 패럴랙스 배경: 천천히 움직이는 흐릿한 색 덩어리 */
+        #parallax-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(48px); opacity: .65; will-change: transform; }
+        #app-container { position: relative; z-index: 1; }
+
+        /* 카드 */
+        .card { background: #fff; border-radius: 24px; box-shadow: 0 2px 6px rgba(29,79,124,.06), 0 10px 28px rgba(29,79,124,.08); }
+        .glass { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); border: 1px solid rgba(255,255,255,.85); border-radius: 28px; box-shadow: 0 10px 40px rgba(29,79,124,.12); }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: rgba(255,255,255,.95); } }
+        .lift { transition: transform var(--t) ease, box-shadow var(--t) ease, border-color var(--t) ease; }
+        .lift:hover { transform: translateY(-6px); box-shadow: 0 6px 12px rgba(29,79,124,.10), 0 22px 44px rgba(29,79,124,.18); }
+        .pill { background: #fff; border-radius: 999px; }
+        .hero-title { font-size: clamp(2.6rem, 6.5vw, 4.6rem); line-height: 1.05; color: var(--navy); }
+
+        /* 히어로 오른쪽 그림 */
+        .crew-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .crew-grid .cell { aspect-ratio: 1; border-radius: 22px; display: grid; place-items: center; }
+        .crew-grid .cell:nth-child(odd) { background: #DCE6F0; } .crew-grid .cell:nth-child(even) { background: var(--blush); }
+        .crew-grid img { width: 72%; height: auto; }
+        .crew-grid .center { background: var(--navy) !important; }
+
+        /* 말풍선 */
+        .bot-avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--mist); display: grid; place-items: center; }
+        .bot-avatar img { width: 40px; height: 40px; }
+        .chat-bubble-bot { background-color: #EEF3F8; color: var(--ink); border-radius: 20px 20px 20px 6px; }
+        .chat-bubble-user { background-color: var(--blush); color: #8E3940; border-radius: 20px 20px 6px 20px; }
+
+        /* 직업 카드: 모바일 1열(가로형), 태블릿 2열, PC 3열 */
+        .job-card { position: relative; display: flex; align-items: center; gap: 14px; text-align: left; background: #fff; border-radius: 20px; border: 2px solid transparent; box-shadow: 0 3px 10px rgba(29,79,124,.08); overflow: hidden; }
+        .job-card:hover { border-color: var(--band); }
+        .job-card .art { flex: none; width: 76px; align-self: stretch; display: grid; place-items: center; }
+        .job-card:nth-child(odd) .art { background: #DCE6F0; } .job-card:nth-child(even) .art { background: var(--blush); }
+        .job-card img { width: 52px; height: 52px; }
+        .job-card .name { font-size: 1.2rem; color: var(--navy); }
+        .job-card .hint { font-size: .85rem; color: rgba(36,54,74,.6); font-family: 'Gowun Dodum', sans-serif; }
+        @media (min-width: 640px) {
+            .job-card { flex-direction: column; text-align: center; gap: 0; }
+            .job-card .art { width: 100%; padding: 14px 0 8px; }
+            .job-card img { width: 68px; height: 68px; }
+            .job-card .label { padding: 10px 8px 12px; }
+        }
+
+        /* 클릭됨 마이크로 인터랙션 */
+        .clicked-badge { position: absolute; top: 8px; right: 8px; background: #2E7D5B; color: #fff; font-size: .8rem; border-radius: 999px; padding: 2px 10px; opacity: 0; transform: scale(.6); transition: opacity var(--t), transform var(--t); }
+        .is-clicked .clicked-badge { opacity: 1; transform: scale(1); }
+        .btn-main { transition: background-color var(--t) ease, color var(--t) ease, transform var(--t) ease, box-shadow var(--t) ease; }
+        .btn-main:hover { transform: translateY(-2px); }
+        .btn-main:active { transform: scale(.97); }
+        .btn-main.is-clicked { background-color: #2E7D5B !important; color: #fff !important; border-color: #2E7D5B !important; }
+
+        /* 토글 */
+        .toggle { position: relative; width: 52px; height: 30px; border-radius: 999px; background: var(--band); transition: background-color var(--t) ease; flex: none; }
+        .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: transform var(--t) ease; }
+        .toggle[aria-checked="true"] { background: var(--accent); }
+        .toggle[aria-checked="true"]::after { transform: translateX(22px); }
+
+        /* 스크롤 리빌 + 스태거 */
+        .reveal { opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal.is-visible { opacity: 1; transform: none; }
+        .stagger > * { opacity: 0; transform: translateY(18px); transition: opacity .45s ease, transform .45s ease, box-shadow var(--t) ease, border-color var(--t) ease; transition-delay: calc(var(--i, 0) * 0.1s), calc(var(--i, 0) * 0.1s), 0s, 0s; }
+        .stagger.is-visible > * { opacity: 1; transform: none; }
+        .stagger.is-visible > .lift:hover { transform: translateY(-6px); transition-delay: 0s; }
+
         .circular-chart { display: block; margin: 0 auto; max-width: 80%; max-height: 250px; }
-        .circle-bg { fill: none; stroke: #e6e6e6; stroke-width: 3.8; }
+        .circle-bg { fill: none; stroke: #E8EEF5; stroke-width: 3.8; }
         .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; transition: stroke-dasharray 1.5s ease-out; }
-        .percentage { fill: #1F2937; font-family: 'Jua', sans-serif; font-size: 0.5em; text-anchor: middle; }
-        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border-radius: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); color: #1F2937; border: 4px solid transparent; transition: transform 0.3s; }
-        .glass-card:hover { transform: translateY(-5px); }
-        .btn-hover { transition: all 0.2s; } .btn-hover:hover { transform: scale(1.05); } .btn-hover:active { transform: scale(0.95); }
-        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: #8B5CF6; border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
+        .percentage { fill: var(--navy); font-family: 'Jua', sans-serif; font-size: 0.5em; text-anchor: middle; }
+        .float { animation: float 3.5s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: var(--accent); border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
         .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
         @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
-        #app-container { position: relative; z-index: 10; }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--mist); } ::-webkit-scrollbar-thumb { background: var(--band); border-radius: 4px; }
+
+        /* 움직임 줄이기: 기기 설정 또는 화면의 토글 */
+        .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+        .reduce-motion .reveal, .reduce-motion .stagger > * { opacity: 1 !important; transform: none !important; }
+        .reduce-motion .blob { transform: none !important; }
+        .reduce-motion { scroll-snap-type: none !important; }
     </style>
 </head>
-<body class="antialiased font-jua">
+<body class="antialiased">
+    <div id="parallax-bg" aria-hidden="true">
+        <div class="blob" data-speed="0.15" style="width:520px;height:520px;background:#C9D8E8;top:-140px;left:-160px"></div>
+        <div class="blob" data-speed="0.3" style="width:420px;height:420px;background:#F4D3D7;top:380px;right:-140px"></div>
+        <div class="blob" data-speed="0.22" style="width:460px;height:460px;background:#D7E9F7;top:1100px;left:-120px"></div>
+        <div class="blob" data-speed="0.35" style="width:380px;height:380px;background:#F7E3E5;top:1800px;right:-80px"></div>
+    </div>
 
-    <div id="stars-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+    <div id="app-container" class="max-w-6xl mx-auto px-4 py-5 md:px-8 md:py-8">
+        <!-- 상단 바 -->
+        <nav class="flex items-center justify-between mb-6 md:mb-10">
+            <div class="flex items-center gap-2 font-jua text-navy text-lg md:text-xl"><img src="assets/jobs/robot.webp" alt="" class="w-8 h-8"> 미래 직업 탐험대</div>
+            <label class="flex items-center gap-2 text-sm md:text-base text-ink/80 cursor-pointer select-none">
+                <span>움직임 줄이기</span>
+                <button type="button" id="motion-toggle" class="toggle" role="switch" aria-checked="false" aria-label="움직임 줄이기"></button>
+            </label>
+        </nav>
 
-    <div id="app-container" class="max-w-5xl mx-auto p-4 md:p-6 lg:p-8 fade-in-up">
-        <header class="text-center mb-10 mt-4">
-            <div class="inline-block bg-white/20 rounded-full px-6 py-2 mb-4 backdrop-blur-sm border border-white/30 text-yellow-300 text-sm md:text-base">
-                <i class="fas fa-star mr-2 text-yellow-400"></i>AI 시대, 내 꿈의 직업은 어떻게 될까?
+        <!-- 1. 소개: 스플릿 레이아웃 (왼쪽 설명, 오른쪽 그림) -->
+        <section id="intro" class="snap reveal grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center mb-16 md:mb-24 md:min-h-[70vh]">
+            <div class="text-center md:text-left">
+                <div class="pill inline-block px-5 py-1.5 text-sm md:text-base text-ink mb-4 shadow-sm">AI 시대, 내 꿈의 직업은 어떻게 될까?</div>
+                <h1 class="hero-title mb-4">미래 직업<br><span class="text-accent">탐험대</span></h1>
+                <p class="text-lg md:text-xl text-ink/85 leading-relaxed mb-7">궁금한 직업을 고르면 로봇 친구 <b class="font-jua text-accent font-normal">코봇</b>이<br class="hidden md:block"> 하는 일, 미래의 변화, 지금 할 수 있는 공부를 알려 줘요.</p>
+                <div class="flex flex-col sm:flex-row md:flex-col lg:flex-row gap-3 justify-center md:justify-start md:items-start lg:items-center">
+                    <button type="button" class="btn-main js-click whitespace-nowrap bg-navy text-white py-3.5 px-8 rounded-full text-lg shadow-md" data-target="#explore"><span class="label"><i class="fas fa-rocket mr-2"></i>탐험 시작하기</span></button>
+                    <button type="button" class="btn-main js-click whitespace-nowrap bg-white text-navy py-3.5 px-8 rounded-full text-lg border-2 border-band" data-target="#features"><span class="label">무엇을 알 수 있나요?</span></button>
+                </div>
             </div>
-            <h1 class="text-4xl md:text-6xl font-bold text-white mb-2 drop-shadow-lg tracking-wide">
-                미래 직업 탐험대 <span class="float inline-block">🚀</span>
-            </h1>
-        </header>
+            <div class="glass p-4 md:p-6 max-w-md w-full mx-auto" data-parallax="-0.06">
+                <div class="crew-grid">
+                    <div class="cell"><img src="assets/jobs/doctor.webp" alt="의사"></div>
+                    <div class="cell"><img src="assets/jobs/firefighter.webp" alt="소방관"></div>
+                    <div class="cell"><img src="assets/jobs/scientist.webp" alt="과학자"></div>
+                    <div class="cell"><img src="assets/jobs/cook.webp" alt="요리사"></div>
+                    <div class="cell center"><img src="assets/jobs/robot.webp" alt="코봇" class="float"></div>
+                    <div class="cell"><img src="assets/jobs/teacher.webp" alt="선생님"></div>
+                    <div class="cell"><img src="assets/jobs/police.webp" alt="경찰관"></div>
+                    <div class="cell"><img src="assets/jobs/developer.webp" alt="개발자"></div>
+                    <div class="cell"><img src="assets/jobs/farmer.webp" alt="농부"></div>
+                </div>
+            </div>
+        </section>
 
-        <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-4 md:p-8 mb-10 shadow-2xl">
-            <div id="chat-box" class="flex flex-col gap-6 mb-6 max-h-[500px] overflow-y-auto px-2 pb-4">
-                <div class="flex items-end gap-3">
-                    <div class="text-5xl drop-shadow-md float">🤖</div>
-                    <div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg md:text-xl">
-                        안녕! 나는 코봇이야 ✨<br>너의 꿈의 직업을 같이 탐험해 보자!<br>무슨 직업에 관심이 있니?
+        <!-- 2. 기능 소개: 벤토 그리드 (큰 카드 1 + 작은 카드 4) -->
+        <section id="features" class="snap mb-16 md:mb-24">
+            <h2 class="reveal text-3xl md:text-4xl text-navy text-center mb-2">코봇과 함께 알아봐요</h2>
+            <p class="reveal text-center text-ink/70 mb-8">직업 하나를 고르면 이런 것들을 알 수 있어요</p>
+            <div class="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+                <article class="card lift p-6 md:p-8 sm:col-span-2 lg:row-span-2 flex flex-col justify-between overflow-hidden" style="background:linear-gradient(135deg,#fff 55%,#DCE6F0)">
+                    <div>
+                        <div class="pill inline-block px-3 py-1 text-sm bg-mist mb-3" style="background:var(--mist)">가장 중요한 기능</div>
+                        <h3 class="text-2xl md:text-3xl text-navy mb-2"><span class="text-accent">코봇</span>과 직업 이야기 나누기</h3>
+                        <p class="text-ink/80 text-lg leading-relaxed max-w-md">궁금한 직업을 말하면 코봇이 그 직업이 하는 일을 쉬운 말로 알려 주고, 잘 모를 땐 질문으로 함께 찾아 줘요.</p>
+                    </div>
+                    <div class="mt-6 flex items-end gap-3">
+                        <img src="assets/jobs/robot.webp" alt="" class="w-16 h-16 md:w-20 md:h-20">
+                        <div class="chat-bubble-bot px-4 py-3 text-base md:text-lg">어떤 직업이 궁금해? 🤔</div>
+                    </div>
+                </article>
+                <article class="card lift p-6"><div class="text-3xl mb-2">🤖</div><h3 class="text-xl text-navy mb-1">AI 대체 예상 점수</h3><p class="text-ink/75">하는 일마다 AI가 대신할 수 있는지 따져 본 예상 점수예요.</p></article>
+                <article class="card lift p-6"><div class="text-3xl mb-2">🔭</div><h3 class="text-xl text-navy mb-1">2035년 직업 변화</h3><p class="text-ink/75">줄어드는 일, 새로 생기는 역할, 여전히 중요한 것을 알려 줘요.</p></article>
+                <article class="card lift p-6"><div class="text-3xl mb-2">📚</div><h3 class="text-xl text-navy mb-1">학년별 공부 가이드</h3><p class="text-ink/75">초등학생 때 할 일과 중고등학교 때 준비할 일을 나눠 알려 줘요.</p></article>
+                <article class="card lift p-6"><div class="text-3xl mb-2">🛡️</div><h3 class="text-xl text-navy mb-1">안전한 대화</h3><p class="text-ink/75">개인정보와 나쁜 말은 걸러 주고, 모두에게 열린 직업 이야기를 해요.</p></article>
+                <article class="card lift p-6 sm:col-span-2 lg:col-span-1"><div class="text-3xl mb-2">⚡</div><h3 class="text-xl text-navy mb-1">바로 시작하는 직업 카드</h3><p class="text-ink/75">자주 고르는 직업은 카드를 누르면 기다리지 않고 바로 결과가 나와요.</p></article>
+            </div>
+        </section>
+
+        <!-- 3. 탐험: 유리 느낌 메인 카드 -->
+        <section id="explore" class="snap reveal mb-12">
+            <div class="glass p-4 md:p-8">
+                <div id="chat-box" class="flex flex-col gap-5 mb-6 max-h-[460px] overflow-y-auto px-1 pb-2">
+                    <div class="flex items-end gap-3">
+                        <div class="bot-avatar"><img src="assets/jobs/robot.webp" alt="코봇"></div>
+                        <div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg md:text-xl">
+                            안녕! 나는 코봇이야 ✨<br>너의 꿈의 직업을 같이 탐험해 보자!<br>무슨 직업에 관심이 있니?
+                        </div>
                     </div>
                 </div>
+
+                <div id="quick-select" class="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
+                    <button type="button" onclick="selectJob('의사')" class="job-card lift"><span class="art"><img src="assets/jobs/doctor.webp" alt=""></span><span class="jc-label"><span class="name block">의사</span><span class="hint block">아픈 사람을 치료해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('선생님')" class="job-card lift"><span class="art"><img src="assets/jobs/teacher.webp" alt=""></span><span class="jc-label"><span class="name block">선생님</span><span class="hint block">배움을 도와줘요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('게임 개발자')" class="job-card lift"><span class="art"><img src="assets/jobs/developer.webp" alt=""></span><span class="jc-label"><span class="name block">게임 개발자</span><span class="hint block">재미있는 게임을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('유튜버')" class="job-card lift"><span class="art"><img src="assets/jobs/youtuber.webp" alt=""></span><span class="jc-label"><span class="name block">유튜버</span><span class="hint block">영상으로 이야기를 나눠요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('과학자')" class="job-card lift"><span class="art"><img src="assets/jobs/scientist.webp" alt=""></span><span class="jc-label"><span class="name block">과학자</span><span class="hint block">궁금한 걸 실험으로 밝혀요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('소방관')" class="job-card lift"><span class="art"><img src="assets/jobs/firefighter.webp" alt=""></span><span class="jc-label"><span class="name block">소방관</span><span class="hint block">불을 끄고 사람을 구해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('요리사')" class="job-card lift"><span class="art"><img src="assets/jobs/cook.webp" alt=""></span><span class="jc-label"><span class="name block">요리사</span><span class="hint block">맛있는 음식을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('스마트팜 농부')" class="job-card lift"><span class="art"><img src="assets/jobs/farmer.webp" alt=""></span><span class="jc-label"><span class="name block">스마트팜 농부</span><span class="hint block">기술로 농사를 지어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('우주비행사')" class="job-card lift sm:col-span-2 lg:col-span-1"><span class="art"><img src="assets/jobs/astronaut.webp" alt=""></span><span class="jc-label"><span class="name block">우주비행사</span><span class="hint block">우주를 탐험해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                </div>
+
+                <form id="chat-form" onsubmit="handleChatSubmit(event)" class="relative flex items-center gap-2">
+                    <input type="text" id="user-input" maxlength="100" placeholder="어떤 직업이 궁금해?" class="w-full bg-white text-ink text-lg md:text-xl rounded-full py-4 pl-6 pr-16 border-2 border-band focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15 transition-colors duration-200" autocomplete="off" required>
+                    <button type="submit" id="send-btn" class="btn-main absolute right-2 top-2 bottom-2 bg-navy text-white rounded-full w-12 h-12 flex items-center justify-center hover:bg-accent" aria-label="보내기">
+                        <i class="fas fa-paper-plane text-lg"></i>
+                    </button>
+                </form>
+                <div id="skip-btn-container" class="hidden text-center mt-3">
+                    <button onclick="skipQuestion()" id="skip-btn" class="text-navy/70 hover:text-navy underline text-base transition-colors duration-200">건너뛰기</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 결과 -->
+        <section id="result-container" class="hidden flex-col gap-6 md:gap-8 pb-16 snap">
+            <div class="text-center w-full"><h2 class="text-3xl md:text-5xl text-navy"><span class="text-coral">탐험</span> 결과가 도착했어요!</h2></div>
+
+            <div class="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6" id="result-cards">
+                <article class="card lift overflow-hidden lg:col-span-2 grid grid-cols-1 sm:grid-cols-[180px_1fr]">
+                    <div class="flex items-center justify-center py-6 sm:py-0" style="background:var(--band)">
+                        <div id="job-art" class="float"><span id="job-emoji" class="text-7xl">❓</span></div>
+                    </div>
+                    <div class="p-6 md:p-7">
+                        <div class="inline-block rounded-full px-4 py-1 text-sm text-ink bg-mist mb-2">이 직업은</div>
+                        <h3 id="job-name" class="text-3xl md:text-4xl text-navy mb-2">직업 이름</h3>
+                        <p id="job-desc" class="text-lg text-ink/80 mb-4">직업 한 줄 설명이 여기에 들어갑니다.</p>
+                        <h4 class="text-xl text-navy mb-2"><span class="text-accent">이런 일</span>을 해요</h4>
+                        <ul id="job-tasks" class="space-y-2 text-ink text-lg"></ul>
+                    </div>
+                </article>
+
+                <article class="card lift p-6 md:p-7 flex flex-col items-center text-center" id="card-gauge" style="border:3px solid transparent">
+                    <h3 class="text-2xl text-navy mb-1"><span class="text-accent">AI</span>가 대신할 수 있는 일</h3>
+                    <p id="ai-gauge-note" class="text-sm text-ink/65 mb-3">이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.<br>코봇의 예상일 뿐, 정답은 아니에요!</p>
+                    <svg viewBox="0 0 36 36" class="circular-chart w-40 h-40">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="ai-gauge-path" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="ai-gauge-text">0%</text>
+                    </svg>
+                    <div id="ai-gauge-label" class="text-lg font-jua inline-block px-4 py-2 rounded-2xl bg-mist my-3">계산 중...</div>
+                    <p id="ai-gauge-reason" class="text-ink/80 leading-relaxed">설명을 불러오는 중입니다...</p>
+                    <div id="ai-exposure" class="hidden w-full mt-4 pt-4 border-t-2 border-dashed border-band text-left">
+                        <p class="font-jua text-navy text-lg">🤖 지금 실제로 AI가 쓰이는 일 <span id="ai-exposure-pct" class="text-accent">0%</span></p>
+                        <div class="w-full h-3 rounded-full bg-mist mt-2 overflow-hidden" aria-hidden="true"><div id="ai-exposure-bar" class="h-full rounded-full bg-accent" style="width:0%;transition:width .8s ease"></div></div>
+                        <p id="ai-exposure-note" class="text-sm text-ink/65 mt-2"></p>
+                    </div>
+                </article>
+
+                <article class="card lift p-6 bg-blush" style="background:var(--blush)"><div class="text-3xl mb-2">📉</div><h4 class="text-xl mb-2 text-coral">2035년에 줄어드는 일</h4><p id="future-disappearing" class="text-ink/85"></p></article>
+                <article class="card lift p-6" style="background:#E9F1F9"><div class="text-3xl mb-2">✨</div><h4 class="text-xl mb-2 text-accent">새로 생기는 역할</h4><p id="future-emerging" class="text-ink/85"></p></article>
+                <article class="card lift p-6" style="background:#EAF3EE"><div class="text-3xl mb-2">💎</div><h4 class="text-xl mb-2" style="color:#2E7D5B">여전히 중요한 것</h4><p id="future-important" class="text-ink/85"></p></article>
+
+                <article class="card lift p-6"><h4 class="text-xl text-navy mb-4 bg-mist inline-block px-4 py-1 rounded-full">🌱 초등학생 때 할 일</h4><ul id="study-now" class="space-y-3 text-ink text-lg"></ul></article>
+                <article class="card lift p-6"><h4 class="text-xl text-navy mb-4 bg-blush inline-block px-4 py-1 rounded-full">🌿 중고등학교 때 준비</h4><ul id="study-later" class="space-y-3 text-ink text-lg"></ul></article>
+                <article class="card lift p-6"><h4 class="text-xl text-navy mb-4">관련된 직업도 알아볼까요?</h4><div id="related-jobs" class="flex flex-wrap gap-3"></div></article>
+                <article class="card lift p-6 md:col-span-2 lg:col-span-3" style="background:#F6F9FC">
+                    <h4 class="text-xl text-navy mb-2">📚 이 결과의 출처</h4>
+                    <p class="text-sm text-ink/65 mb-3">코봇은 아래 자료를 참고해서 설명해요. 미국 자료는 한국과 다를 수 있어요.</p>
+                    <ul id="sources-list" class="space-y-1.5 text-ink/85"></ul>
+                </article>
             </div>
 
-            <div id="quick-select" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                <button onclick="selectJob('의사')" class="bg-white text-purple-700 py-3 rounded-2xl btn-hover shadow-md font-bold text-lg border-b-4 border-purple-200">👨‍⚕️ 의사</button>
-                <button onclick="selectJob('선생님')" class="bg-white text-purple-700 py-3 rounded-2xl btn-hover shadow-md font-bold text-lg border-b-4 border-purple-200">👩‍🏫 선생님</button>
-                <button onclick="selectJob('게임 개발자')" class="bg-white text-purple-700 py-3 rounded-2xl btn-hover shadow-md font-bold text-lg border-b-4 border-purple-200">💻 게임 개발자</button>
-                <button onclick="selectJob('유튜버')" class="bg-white text-purple-700 py-3 rounded-2xl btn-hover shadow-md font-bold text-lg border-b-4 border-purple-200">🎥 유튜버</button>
+            <div class="flex flex-col sm:flex-row justify-center gap-3 md:gap-4">
+                <button type="button" onclick="resetSearch()" class="btn-main js-click bg-navy text-white py-3 px-8 rounded-full text-lg hover:bg-accent"><span class="label"><i class="fas fa-search mr-2"></i>다른 직업 탐험하기</span></button>
+                <button type="button" onclick="setTimeout(() => location.reload(), 400)" class="btn-main js-click bg-white text-navy py-3 px-8 rounded-full text-lg border-2 border-band hover:border-accent"><span class="label"><i class="fas fa-rotate-left mr-2"></i>처음으로 돌아가기</span></button>
             </div>
-
-            <form id="chat-form" onsubmit="handleChatSubmit(event)" class="relative flex items-center gap-2">
-                <input type="text" id="user-input" placeholder="어떤 직업이 궁금해?" class="w-full bg-white text-gray-800 text-lg md:text-xl rounded-full py-4 pl-6 pr-16 focus:outline-none focus:ring-4 focus:ring-yellow-400 shadow-inner" autocomplete="off" required>
-                <button type="submit" class="absolute right-2 top-2 bottom-2 bg-yellow-400 text-purple-900 rounded-full w-12 h-12 flex items-center justify-center btn-hover shadow-md hover:bg-yellow-300">
-                    <i class="fas fa-paper-plane text-xl"></i>
-                </button>
-            </form>
-            <div id="skip-btn-container" class="hidden text-center mt-3">
-                <button onclick="skipQuestion()" id="skip-btn" class="text-white/70 hover:text-white underline text-sm transition-colors">건너뛰기</button>
-            </div>
-        </div>
-
-        <div id="result-container" class="hidden flex-col gap-8 pb-20">
-            <div class="text-center w-full mb-4"><h2 class="text-3xl md:text-5xl font-bold text-yellow-300 drop-shadow-md">탐험 결과 도착! 🎉</h2></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="glass-card p-8 flex flex-col items-center justify-center fade-in-up" id="card-gauge">
-                    <h3 class="text-2xl font-bold text-purple-800 mb-4 text-center">AI와 함께할 확률 🤖</h3>
-                    <div class="relative w-full flex justify-center">
-                        <svg viewBox="0 0 36 36" class="circular-chart text-green-500 w-48 h-48 drop-shadow-md">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <path class="circle" id="ai-gauge-path" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <text x="18" y="20.35" class="percentage" id="ai-gauge-text">0%</text>
-                        </svg>
-                    </div>
-                    <div id="ai-gauge-label" class="mt-6 text-xl font-bold text-center px-4 py-2 rounded-2xl bg-gray-100 shadow-sm w-full">계산 중...</div>
-                    <p id="ai-gauge-reason" class="mt-4 text-gray-600 text-center leading-relaxed font-medium">설명을 불러오는 중입니다...</p>
-                </div>
-                <div class="glass-card p-8 flex flex-col fade-in-up" style="border-color: #FBBF24;">
-                    <div class="text-center mb-6">
-                        <div id="job-emoji" class="text-6xl mb-4 float inline-block drop-shadow-sm">❓</div>
-                        <h3 id="job-name" class="text-3xl font-bold text-purple-800 mb-2">직업 이름</h3>
-                        <p id="job-desc" class="text-lg text-gray-600 font-medium">직업 한 줄 설명이 여기에 들어갑니다.</p>
-                    </div>
-                    <div class="bg-yellow-50 rounded-2xl p-5 flex-grow border border-yellow-200">
-                        <h4 class="font-bold text-yellow-800 mb-4 flex items-center text-xl"><i class="fas fa-clipboard-list mr-2"></i> 이런 일을 해요!</h4>
-                        <ul id="job-tasks" class="space-y-3 text-gray-700 text-lg"></ul>
-                    </div>
-                </div>
-            </div>
-            <div class="glass-card p-8 fade-in-up border-b-4 border-indigo-400">
-                <h3 class="text-2xl md:text-3xl font-bold text-indigo-800 mb-6 text-center flex items-center justify-center"><i class="fas fa-crystal-ball mr-3 text-indigo-500"></i> 2035년엔 이렇게 바뀔 거야!</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-red-50 rounded-2xl p-5 border border-red-100"><div class="text-3xl mb-3">📉</div><h4 class="font-bold text-red-700 mb-2 text-xl">줄어드는 일</h4><p id="future-disappearing" class="text-gray-700"></p></div>
-                    <div class="bg-green-50 rounded-2xl p-5 border border-green-100"><div class="text-3xl mb-3">✨</div><h4 class="font-bold text-green-700 mb-2 text-xl">새로 생기는 역할</h4><p id="future-emerging" class="text-gray-700"></p></div>
-                    <div class="bg-blue-50 rounded-2xl p-5 border border-blue-100"><div class="text-3xl mb-3">💎</div><h4 class="font-bold text-blue-700 mb-2 text-xl">여전히 중요한 것</h4><p id="future-important" class="text-gray-700"></p></div>
-                </div>
-            </div>
-            <div class="glass-card p-8 fade-in-up border-l-4 border-purple-400">
-                <h3 class="text-2xl md:text-3xl font-bold text-purple-800 mb-8 text-center flex items-center justify-center"><i class="fas fa-book-open mr-3 text-purple-500"></i> 코봇이의 추천 공부 가이드</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                    <div><h4 class="font-bold text-xl text-purple-700 mb-4 bg-purple-100 inline-block px-4 py-1 rounded-full">🌱 초등학생 때 할 일</h4><ul id="study-now" class="space-y-4 text-gray-700 text-lg ml-2"></ul></div>
-                    <div><h4 class="font-bold text-xl text-purple-700 mb-4 bg-purple-100 inline-block px-4 py-1 rounded-full">🌿 중고등학교 때 준비</h4><ul id="study-later" class="space-y-4 text-gray-700 text-lg ml-2"></ul></div>
-                </div>
-                <hr class="border-gray-200 mb-6">
-                <div><h4 class="font-bold text-lg text-gray-500 mb-4 text-center">관련된 직업들도 알아볼까?</h4><div id="related-jobs" class="flex flex-wrap justify-center gap-3"></div></div>
-            </div>
-            <div class="glass-card p-6 fade-in-up text-center bg-gradient-to-r from-purple-50 to-indigo-50">
-                <div class="flex flex-col md:flex-row justify-center gap-4">
-                    <button onclick="resetSearch()" class="bg-purple-600 text-white font-bold py-3 px-8 rounded-full text-lg btn-hover shadow-lg hover:bg-purple-700 w-full md:w-auto"><i class="fas fa-search mr-2"></i> 다른 직업 탐험하기</button>
-                    <button onclick="location.reload()" class="bg-gray-500 text-white font-bold py-3 px-8 rounded-full text-lg btn-hover shadow-lg hover:bg-gray-600 w-full md:w-auto"><i class="fas fa-refresh mr-2"></i> 처음으로 돌아가기</button>
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
 
     <script>
         let chatHistory = [];
         let currentJobInput = "";
 
-        const SYSTEM_PROMPT = `당신은 '코봇이'라는 귀엽고 친절한 로봇 캐릭터입니다.
-한국 초등학교 5~6학년 학생들의 진로 탐색을 도와줍니다.
-규칙: 항상 한국어로, 쉬운 단어, 친근한 해요체 사용. 이모지 적극 활용. 긍정적 표현 사용. 사용자가 질문한 직업에 대해서만 정확히 답변.
-답변은 아래 JSON 형식으로만 반환하세요.
-{
-  "stage": "question" 혹은 "result",
-  "question": "추가 질문 내용 (stage가 question일때만)",
-  "placeholder": "입력창 힌트 (question일때만)",
-  "skip_button": "건너뛰기 버튼 (question일때만)",
-  "job_name": "직업명 (result일때만)",
-  "job_emoji": "관련 이모지 (result일때만)",
-  "job_description": "직업 한 줄 설명 (result일때만)",
-  "ai_replacement_score": 숫자(0-100) (result일때만),
-  "ai_score_reason": "점수에 대한 이유 (result일때만)",
-  "main_tasks": ["하는 일1", "하는 일2", "하는 일3"] (result일때만),
-  "future_changes": { "disappearing": "줄어드는 일", "new_emerging": "새로 생기는 역할", "still_important": "여전히 중요한 것" } (result일때만),
-  "study_now": ["지금 할 일1", "할 일2", "할 일3"] (result일때만),
-  "study_later": ["나중에 할 일1", "할 일2"] (result일때만),
-  "related_jobs": ["관련직업1", "관련직업2"] (result일때만)
-}`;
+        // 시스템 프롬프트는 서버(api/gemini.js)로 옮겼어요. 브라우저에서 바꿔 보낼 수 없어요.
 
-        window.onload = () => { createStars(); };
-
-        function createStars() {
-            const container = document.getElementById('stars-container');
-            for(let i=0; i<30; i++){
-                const star = document.createElement('div');
-                star.className = 'star';
-                star.style.width = Math.random() * 3 + 'px'; star.style.height = star.style.width;
-                star.style.left = Math.random() * 100 + 'vw'; star.style.top = Math.random() * 100 + 'vh';
-                star.style.animationDuration = (Math.random() * 3 + 2) + 's'; star.style.animationDelay = (Math.random() * 2) + 's';
-                container.appendChild(star);
+        // 자주 고르는 직업은 미리 만들어 둔 결과를 바로 보여 줘요. (API 호출 없음, 점수도 항상 같아요)
+        const JOB_PRESETS = {
+            "의사": {
+                soc_code: "29-1215.00", onet_title_en: "Family Medicine Physicians",
+                stage: "result", job_name: "의사", job_emoji: "🩺",
+                job_description: "아픈 사람을 진찰하고 치료해서 건강을 되찾게 도와주는 직업이에요!",
+                ai_replacement_score: 20,
+                ai_score_reason: "AI가 사진을 보고 병을 빨리 찾아 줄 수는 있지만, 환자의 이야기를 듣고 마음을 살피며 최종 치료를 결정하는 건 사람 의사의 몫이에요.",
+                main_tasks: ["환자를 만나 아픈 곳을 진찰해요", "검사 결과를 보고 병을 찾아내요", "약이나 수술로 병을 치료해요"],
+                future_changes: { disappearing: "진료 기록 정리, 간단한 검사 결과 확인 같은 반복 업무", new_emerging: "AI 진단 도구를 다루고 결과를 판단하는 의사", still_important: "환자와의 대화, 공감, 책임 있는 판단" },
+                study_now: ["과학 시간에 우리 몸에 대해 열심히 배우기", "친구의 이야기를 끝까지 들어 주는 연습하기", "궁금한 건 책이나 자료로 찾아보는 습관 들이기"],
+                study_later: ["생명과학·화학 공부를 깊이 하기", "봉사 활동으로 다른 사람을 돕는 경험 쌓기"],
+                related_jobs: ["간호사", "약사", "의학 연구원"]
+            },
+            "선생님": {
+                soc_code: "25-2021.00", onet_title_en: "Elementary School Teachers, Except Special Education",
+                stage: "result", job_name: "선생님", job_emoji: "🍎",
+                job_description: "학생들이 배우고 자라도록 가르치고 이끌어 주는 직업이에요!",
+                ai_replacement_score: 20,
+                ai_score_reason: "AI가 문제를 내고 채점하는 일은 도와줄 수 있지만, 학생 한 명 한 명을 이해하고 응원하는 건 사람 선생님만 할 수 있어요.",
+                main_tasks: ["수업을 준비하고 가르쳐요", "학생들의 고민을 듣고 도와줘요", "학생들이 얼마나 자랐는지 살펴봐요"],
+                future_changes: { disappearing: "시험 채점, 출석·서류 정리 같은 반복 업무", new_emerging: "AI 학습 도구로 학생마다 맞춤 수업을 설계하는 선생님", still_important: "학생과의 관계, 마음을 살피는 일, 함께 생활하며 가르치는 일" },
+                study_now: ["친구에게 내가 아는 것을 쉽게 설명해 보기", "여러 과목을 골고루 공부하기", "모둠 활동에서 친구들을 도와주기"],
+                study_later: ["가르치고 싶은 과목을 깊이 공부하기", "동생이나 친구 공부 도우미 활동해 보기"],
+                related_jobs: ["상담 교사", "교육 콘텐츠 기획자", "유치원 선생님"]
+            },
+            "게임 개발자": {
+                soc_code: "15-1255.01", onet_title_en: "Video Game Designers",
+                stage: "result", job_name: "게임 개발자", job_emoji: "🎮",
+                job_description: "재미있는 게임을 기획하고 프로그램으로 만드는 직업이에요!",
+                ai_replacement_score: 45,
+                ai_score_reason: "AI가 코드나 그림을 빠르게 만들어 주지만, 어떤 게임이 재미있을지 생각해 내고 완성하는 건 사람의 아이디어가 필요해요. AI와 함께 일하게 될 거예요.",
+                main_tasks: ["게임 규칙과 이야기를 기획해요", "코딩으로 게임을 만들어요", "테스트하며 버그를 고쳐요"],
+                future_changes: { disappearing: "단순한 코드 작성, 반복적인 그림·효과 제작", new_emerging: "AI로 게임 캐릭터와 세계를 만드는 AI 게임 디자이너", still_important: "새로운 재미를 떠올리는 창의력, 팀워크" },
+                study_now: ["블록 코딩(엔트리, 스크래치)으로 작은 게임 만들어 보기", "수학 문제를 끝까지 풀어 보는 끈기 기르기", "좋아하는 게임이 왜 재미있는지 적어 보기"],
+                study_later: ["파이썬 같은 프로그래밍 언어 배우기", "친구들과 팀을 이뤄 게임 만들기 대회 나가 보기"],
+                related_jobs: ["프로그래머", "게임 기획자", "애니메이터"]
+            },
+            "유튜버": {
+                soc_code: "27-2012.00", onet_title_en: "Producers and Directors",
+                stage: "result", job_name: "유튜버", job_emoji: "🎬",
+                job_description: "영상을 기획하고 찍고 편집해서 사람들과 나누는 직업이에요!",
+                ai_replacement_score: 35,
+                ai_score_reason: "AI가 편집이나 자막을 도와줄 수 있지만, 나만의 이야기와 개성, 시청자와의 소통은 사람만 만들 수 있어요. AI와 함께 일하게 될 거예요.",
+                main_tasks: ["영상 주제를 정하고 기획해요", "영상을 찍고 편집해요", "시청자의 댓글을 읽고 소통해요"],
+                future_changes: { disappearing: "자막 달기, 단순 편집 같은 반복 작업", new_emerging: "AI 편집 도구로 새로운 형식의 영상을 만드는 크리에이터", still_important: "나만의 아이디어, 정확한 정보 전달, 저작권과 예절 지키기" },
+                study_now: ["관심 있는 주제를 정해 짧게 발표해 보기", "글쓰기로 이야기 구성 연습하기", "인터넷 예절과 개인정보 지키는 법 배우기"],
+                study_later: ["영상 촬영·편집 프로그램 다뤄 보기", "학교 방송부나 동아리 활동해 보기"],
+                related_jobs: ["PD", "영상 편집자", "아나운서"]
             }
-        }
+        };
+
+        const ANTHROPIC_SOURCE = { name: 'Anthropic 연구: AI가 일자리에 미치는 영향 (2026)', url: 'https://www.anthropic.com/research/labor-market-impacts' };
+        const normalizeJob = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+        const PRESET_BY_KEY = Object.fromEntries(Object.entries(JOB_PRESETS).map(([k, v]) => [normalizeJob(k), v]));
+        const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+        const WAIT_MESSAGE = "코봇이 잠깐 생각 중이야 ⏳<br>친구들이 한꺼번에 물어봐서 조금만 기다려 줘!";
+        const BUSY_MESSAGE = "코봇이 지금 너무 바빠요 😵‍💫<br>조금 뒤에 다시 물어봐 줄래?";
+        class BusyError extends Error {}
 
         function scrollToBottom() { const chatBox = document.getElementById('chat-box'); chatBox.scrollTop = chatBox.scrollHeight; }
 
@@ -174,14 +333,15 @@
             const chatBox = document.getElementById('chat-box'); const id = 'msg-' + Date.now();
             const msgDiv = document.createElement('div'); msgDiv.className = "flex items-end gap-3 fade-in-up"; msgDiv.id = id;
             const typingHtml = isTyping ? `<div class="typing-indicator"><span></span><span></span><span></span></div>` : htmlContent;
-            msgDiv.innerHTML = `<div class="text-4xl drop-shadow-md">🤖</div><div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg">${typingHtml}</div>`;
+            msgDiv.innerHTML = `<div class="bot-avatar"><img src="assets/jobs/robot.webp" alt="코봇"></div><div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg">${typingHtml}</div>`;
             chatBox.appendChild(msgDiv); scrollToBottom(); return id;
         }
 
         function appendUserMessage(text) {
             const chatBox = document.getElementById('chat-box'); const msgDiv = document.createElement('div');
             msgDiv.className = "flex items-end gap-3 justify-end fade-in-up";
-            msgDiv.innerHTML = `<div class="chat-bubble-user p-4 md:p-5 max-w-[80%] text-lg font-medium">${text}</div>`;
+            const bubble = document.createElement('div'); bubble.className = "chat-bubble-user p-4 md:p-5 max-w-[80%] text-lg font-medium";
+            bubble.textContent = text; msgDiv.appendChild(bubble); // 입력한 글자는 글자로만 보여 줌 (스크립트 실행 방지)
             chatBox.appendChild(msgDiv); scrollToBottom();
         }
 
@@ -197,11 +357,11 @@
             const typingId = appendBotMessage("", true);
 
             try {
-                const response = await callGeminiApi(chatHistory);
+                const response = await callGeminiApi(chatHistory, () => updateMessage(typingId, WAIT_MESSAGE));
                 processApiResponse(response, typingId);
             } catch (error) {
                 console.error(error);
-                updateMessage(typingId, `앗! 통신 에러가 발생했어 삐리릿 ⚡<br><span class="text-red-500 font-bold">${error.message}</span><br>새로고침 해서 다시 시도해 줄래?`);
+                updateMessage(typingId, errorHtml(error));
                 chatHistory.pop(); inputEl.disabled = false;
             }
         }
@@ -212,31 +372,85 @@
             document.getElementById('skip-btn-container').classList.add('hidden');
             const typingId = appendBotMessage("", true);
             
-            callGeminiApi(chatHistory).then(response => { processApiResponse(response, typingId); })
-            .catch(error => { updateMessage(typingId, `앗! 통신 에러 ⚡<br><span class="text-red-500">${error.message}</span>`); chatHistory.pop(); inputEl.disabled = false; });
+            callGeminiApi(chatHistory, () => updateMessage(typingId, WAIT_MESSAGE)).then(response => { processApiResponse(response, typingId); })
+            .catch(error => { updateMessage(typingId, errorHtml(error)); chatHistory.pop(); inputEl.disabled = false; });
         }
 
         function updateMessage(id, html) { const el = document.getElementById(id); if(el) el.querySelector('.chat-bubble-bot').innerHTML = html; }
+        function updateMessageText(id, text) { const el = document.getElementById(id); if(el) el.querySelector('.chat-bubble-bot').textContent = text; }
+        function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function fillList(ul, items, iconHtml) {
+            ul.innerHTML = '';
+            (items || []).forEach(item => {
+                const li = document.createElement('li'); li.className = "flex items-start"; li.innerHTML = iconHtml;
+                const span = document.createElement('span'); span.textContent = item; li.appendChild(span); ul.appendChild(li);
+            });
+        }
 
         // 브라우저에서 직접 구글로 가지 않고, 우리가 만든 /api/gemini 서버로 요청을 보냅니다.
-        async function callGeminiApi(messages) {
-            const response = await fetch('/api/gemini', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    messages: messages,
-                    systemPrompt: SYSTEM_PROMPT
-                })
-            });
+        // 첫 질문(직업 이름)은 { job } 으로 보내서 서버에 저장된 결과를 재사용해요.
+        // 요청이 몰리면(429) 잠깐 기다렸다가 자동으로 다시 시도해요.
+        async function callGeminiApi(messages, onWait) {
+            const isFirst = messages.length === 1;
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || '서버 통신 에러');
+            if (isFirst) {
+                const preset = PRESET_BY_KEY[normalizeJob(messages[0].content)];
+                if (preset) {
+                    const result = { ...preset, sources: [ANTHROPIC_SOURCE] };
+                    // 공개 자료(Will Robots Take My Job?) 점수가 있으면 그걸 씀. 실패하면 미리 만든 점수 그대로.
+                    try {
+                        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 3000);
+                        const r = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
+                            body: JSON.stringify({ scoreFor: { soc: preset.soc_code, title: preset.onet_title_en } }) });
+                        clearTimeout(t);
+                        const d = await r.json();
+                        if (r.ok && Number.isFinite(d.score) && d.source) {
+                            result.ai_replacement_score = d.score; result.ai_score_source = d.source;
+                            result.sources = [{ name: `Will Robots Take My Job? '${d.source.occupation}' (미국 직업 기준)`, url: d.source.url }, ANTHROPIC_SOURCE];
+                        }
+                        if (r.ok && d.exposure && Number.isFinite(d.exposure.percent)) {
+                            result.ai_exposure = d.exposure;
+                            result.sources.push({ name: `Anthropic Economic Index 직업별 데이터 (CC BY) '${d.exposure.occupation}'`, url: 'https://huggingface.co/datasets/Anthropic/EconomicIndex' });
+                        }
+                    } catch (e) { /* 미리 만든 점수 사용 */ }
+                    const text = JSON.stringify(result);
+                    chatHistory.push({ role: "assistant", content: text });
+                    return JSON.parse(text);
+                }
             }
 
-            chatHistory.push({ role: "assistant", content: data.result });
-            return parseJsonSafely(data.result);
+            const body = JSON.stringify(isFirst ? { job: messages[0].content } : { messages });
+            const MAX_CLIENT_RETRIES = 4;
+
+            for (let attempt = 0; ; attempt++) {
+                let response, data;
+                try {
+                    response = await fetch('/api/gemini', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+                    data = await response.json().catch(() => ({}));
+                } catch (networkError) {
+                    response = { ok: false, status: 0 }; data = {};
+                }
+
+                if (response.ok) {
+                    chatHistory.push({ role: "assistant", content: data.result });
+                    return parseJsonSafely(data.result);
+                }
+
+                const busy = response.status === 429 || response.status === 503 || response.status === 504 || data.busy;
+                if (busy && attempt < MAX_CLIENT_RETRIES) {
+                    if (onWait) onWait(attempt);
+                    const waitSec = Math.min(20, data.retryAfter || 4 + attempt * 3);
+                    await sleep(waitSec * 1000 + Math.random() * 2000); // 학생들이 동시에 다시 보내지 않도록 조금씩 어긋나게
+                    continue;
+                }
+                if (busy) throw new BusyError(BUSY_MESSAGE);
+                throw new Error(data.error || '서버 통신 에러');
+            }
+        }
+
+        function errorHtml(error) {
+            if (error instanceof BusyError) return BUSY_MESSAGE;
+            return `앗! 통신 에러가 발생했어 삐리릿 ⚡<br><span class="text-red-500 font-bold">${escapeHtml(error.message)}</span><br>새로고침 해서 다시 시도해 줄래?`;
         }
 
         function parseJsonSafely(text) {
@@ -250,23 +464,74 @@
         function processApiResponse(data, typingId) {
             const inputEl = document.getElementById('user-input');
             if (data.stage === "question") {
-                updateMessage(typingId, data.question);
+                updateMessageText(typingId, data.question);
                 inputEl.placeholder = data.placeholder || "여기에 입력해줘!"; inputEl.disabled = false; inputEl.focus();
                 const skipBtnContainer = document.getElementById('skip-btn-container'); skipBtnContainer.classList.remove('hidden');
                 if(data.skip_button) document.getElementById('skip-btn').innerText = data.skip_button;
             } 
             else if (data.stage === "result" || data.job_name) {
-                updateMessage(typingId, "우와! 정말 멋진 꿈이야. 🌟 코봇이가 열심히 분석한 결과를 아래에서 확인해 봐!");
+                updateMessage(typingId, "우와! 정말 멋진 꿈이야. 🌟 코봇이 열심히 분석한 결과를 아래에서 확인해 봐!");
                 document.getElementById('chat-form').style.display = 'none'; renderResultCards(data);
             }
         }
 
+        const safeUrl = (u) => { try { const x = new URL(u); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; } };
+
+        // 점수 아래 안내: 공개 자료 점수인지, 코봇의 예상인지 알려 줌
+        function renderScoreNote(src) {
+            const note = document.getElementById('ai-gauge-note'); note.textContent = '';
+            const url = src && safeUrl(src.url);
+            if (url) {
+                note.append('미국 직업 자료 ');
+                const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'underline text-accent';
+                a.textContent = `Will Robots Take My Job? '${src.occupation}'`; note.append(a);
+                note.append(' 기준 자동화 위험도예요. 한국과 다를 수 있어요.');
+            } else {
+                note.append('이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.'); note.append(document.createElement('br'));
+                note.append('코봇의 예상일 뿐, 정답은 아니에요!');
+            }
+        }
+
+        // Anthropic 연구의 직업별 "실제 AI 사용 비율"(observed exposure)
+        function renderExposure(ex) {
+            const box = document.getElementById('ai-exposure');
+            if (!ex || !Number.isFinite(Number(ex.percent))) { box.classList.add('hidden'); return; }
+            const pct = Math.max(0, Math.min(100, Math.round(Number(ex.percent))));
+            box.classList.remove('hidden');
+            document.getElementById('ai-exposure-pct').textContent = pct + '%';
+            const bar = document.getElementById('ai-exposure-bar'); bar.style.width = '0%';
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = pct + '%'; }));
+            const note = document.getElementById('ai-exposure-note');
+            const who = `미국 '${ex.occupation || ''}' 직업 기준 (Anthropic 연구, 2026).`;
+            note.textContent = (pct === 0
+                ? '아직 이 직업의 일에는 AI가 거의 쓰이지 않아요. '
+                : `이 직업이 하는 일 중 약 ${pct}%에 사람들이 실제로 AI를 쓰고 있어요. AI가 할 수 있는 것과 실제로 쓰이는 것은 달라요. `) + who;
+        }
+
+        function renderSources(list) {
+            const ul = document.getElementById('sources-list'); ul.innerHTML = '';
+            const items = (Array.isArray(list) && list.length ? list : [ANTHROPIC_SOURCE]).slice(0, 5);
+            items.forEach(src => {
+                const url = safeUrl(src.url); const li = document.createElement('li');
+                li.append('• ');
+                if (url) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'underline text-accent'; a.textContent = src.name; li.appendChild(a); }
+                else li.append(String(src.name || ''));
+                ul.appendChild(li);
+            });
+            if (!(Array.isArray(list) && list.some(x => /커리어넷/.test(x.name)))) {
+                const li = document.createElement('li'); li.className = 'text-sm text-ink/60';
+                li.textContent = '• 직업 설명은 코봇(Gemini)이 정리한 내용이에요. 더 자세한 정보는 커리어넷(career.go.kr)에서 찾아볼 수 있어요.';
+                ul.appendChild(li);
+            }
+        }
+
         function renderResultCards(data) {
+            renderSources(data.sources);
             const container = document.getElementById('result-container'); container.classList.remove('hidden'); container.classList.add('flex');
-            document.getElementById('job-emoji').innerText = data.job_emoji || "✨"; document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";
+            if (window.observeReveal) { indexStagger(container); observeReveal(container); }
+            setJobArt(data.job_name, data.job_emoji); document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";
             
-            const tasksUl = document.getElementById('job-tasks'); tasksUl.innerHTML = '';
-            (data.main_tasks || []).forEach(task => { tasksUl.innerHTML += `<li class="flex items-start"><span class="text-yellow-500 mr-2 text-xl">✔️</span> <span>${task}</span></li>`; });
+            fillList(document.getElementById('job-tasks'), data.main_tasks, `<i class="fas fa-check text-accent mr-3 mt-1.5 text-sm"></i>`);
 
             if (data.future_changes) {
                 document.getElementById('future-disappearing').innerText = data.future_changes.disappearing;
@@ -274,30 +539,57 @@
                 document.getElementById('future-important').innerText = data.future_changes.still_important;
             }
 
-            const studyNowUl = document.getElementById('study-now'); studyNowUl.innerHTML = '';
-            (data.study_now || []).forEach(item => { studyNowUl.innerHTML += `<li class="flex items-start"><i class="fas fa-star text-yellow-400 mr-3 mt-1 text-sm"></i> <span>${item}</span></li>`; });
+            fillList(document.getElementById('study-now'), data.study_now, `<i class="fas fa-circle text-band mr-3 mt-2 text-[8px]"></i>`);
 
-            const studyLaterUl = document.getElementById('study-later'); studyLaterUl.innerHTML = '';
-            (data.study_later || []).forEach(item => { studyLaterUl.innerHTML += `<li class="flex items-start"><i class="fas fa-check text-green-500 mr-3 mt-1 text-sm"></i> <span>${item}</span></li>`; });
+            fillList(document.getElementById('study-later'), data.study_later, `<i class="fas fa-circle text-rose mr-3 mt-2 text-[8px]"></i>`);
 
             const relatedContainer = document.getElementById('related-jobs'); relatedContainer.innerHTML = '';
-            (data.related_jobs || []).forEach(job => { relatedContainer.innerHTML += `<button onclick="selectJob('${job}')" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-full text-sm font-bold border border-gray-300 btn-hover hover:bg-purple-100 hover:text-purple-700 hover:border-purple-300">${job}</button>`; });
+            (data.related_jobs || []).forEach(job => {
+                const btn = document.createElement('button');
+                btn.className = "bg-white text-navy px-4 py-2 rounded-full text-base border-2 border-band btn-hover hover:border-accent";
+                btn.textContent = job;
+                btn.onclick = () => { resetSearch(); selectJob(job); }; // 새 탐험으로 시작해야 저장된 결과를 다시 쓸 수 있어요
+                relatedContainer.appendChild(btn);
+            });
 
             setTimeout(() => {
                 container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                animateGauge(data.ai_replacement_score || 0);
+                animateGauge(Math.max(0, Math.min(100, Number(data.ai_replacement_score) || 0)));
                 document.getElementById('ai-gauge-reason').innerText = data.ai_score_reason;
+                renderScoreNote(data.ai_score_source);
+                renderExposure(data.ai_exposure);
             }, 300);
+        }
+
+        // 직업 이름에 맞는 그림이 있으면 그림을, 없으면 이모지를 보여 줘요. (그림: Microsoft Fluent Emoji, MIT 라이선스)
+        const JOB_ART = [
+            [/의사|간호|약사|치료사|수의사/, 'doctor'], [/선생|교사|교수|강사/, 'teacher'],
+            [/개발자|프로그래머|엔지니어|코딩|데이터|AI/, 'developer'], [/유튜버|크리에이터|PD|영상|감독|방송/, 'youtuber'],
+            [/과학자|연구원|화학|생물/, 'scientist'], [/소방/, 'firefighter'], [/요리|셰프|제빵|파티시에|바리스타/, 'cook'],
+            [/농부|농업|스마트팜|어부/, 'farmer'], [/경찰|경호/, 'police'], [/정비|기계|자동차|수리/, 'mechanic'],
+            [/조종사|파일럿|승무원/, 'pilot'], [/우주/, 'astronaut'], [/화가|디자이너|작가|예술|만화|웹툰|일러스트/, 'artist'],
+            [/가수|배우|아이돌|음악|연예|댄서/, 'singer'], [/판사|변호사|검사/, 'judge'], [/건설|건축|목수/, 'construction'],
+            [/회사원|공무원|회계|은행|사무/, 'office']
+        ];
+        function setJobArt(name, emoji) {
+            const box = document.getElementById('job-art'); box.innerHTML = '';
+            const hit = JOB_ART.find(([re]) => re.test(String(name || '')));
+            if (hit) {
+                const img = document.createElement('img'); img.src = `assets/jobs/${hit[1]}.webp`; img.alt = ''; img.className = 'w-28 h-28 md:w-36 md:h-36';
+                box.appendChild(img);
+            } else {
+                const span = document.createElement('span'); span.className = 'text-7xl'; span.textContent = emoji || '✨'; box.appendChild(span);
+            }
         }
 
         function animateGauge(score) {
             const path = document.getElementById('ai-gauge-path'); const text = document.getElementById('ai-gauge-text');
             const label = document.getElementById('ai-gauge-label'); const card = document.getElementById('card-gauge');
-            let colorClass = score <= 30 ? "text-green-500" : (score <= 60 ? "text-yellow-400" : "text-orange-500");
-            let labelHtml = score <= 30 ? "<span class='text-green-600'>🌟 AI가 대체하기 어려워요!</span>" : (score <= 60 ? "<span class='text-yellow-600'>⚡ AI와 함께 일하게 될 거예요</span>" : "<span class='text-orange-600'>🤖 AI가 많은 역할을 도울 거예요</span>");
+            let colorClass = score <= 30 ? "text-[#3A9B74]" : (score <= 60 ? "text-[#2F7BC0]" : "text-[#C9555E]");
+            let labelHtml = score <= 30 ? "<span class='text-[#2E7D5B]'>🌟 사람의 역할이 아주 중요해요!</span>" : (score <= 60 ? "<span class='text-[#2F7BC0]'>⚡ AI와 함께 일하게 될 거예요</span>" : "<span class='text-[#C9555E]'>🤖 AI가 많은 역할을 도울 거예요</span>");
             
             path.className.baseVal = `circle ${colorClass}`; label.innerHTML = labelHtml;
-            card.style.borderColor = score <= 30 ? "#a7f3d0" : (score <= 60 ? "#fde047" : "#fdba74");
+            card.style.borderColor = "transparent";
 
             let current = 0; const timer = setInterval(() => {
                 current += score / 75; if (current >= score) { current = score; clearInterval(timer); }
@@ -311,8 +603,79 @@
             document.getElementById('chat-form').style.display = 'flex';
             const inputEl = document.getElementById('user-input'); inputEl.disabled = false; inputEl.value = ''; inputEl.placeholder = "또 어떤 직업이 궁금해?";
             document.getElementById('quick-select').style.display = 'grid'; chatHistory = []; currentJobInput = "";
-            appendBotMessage("좋아! 또 탐험을 떠나볼까? 궁금한 직업을 알려줘! 🚀"); window.scrollTo({ top: 0, behavior: 'smooth' });
+            appendBotMessage("좋아! 또 탐험을 떠나볼까? 궁금한 직업을 알려줘! 🚀"); document.getElementById('explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+    </script>
+    <script>
+        // ---- UI 효과: 움직임 줄이기, 클릭됨 표시, 스크롤 리빌·스태거, 패럴랙스 ----
+        (function () {
+            const root = document.documentElement;
+            const toggle = document.getElementById('motion-toggle');
+            const systemReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let saved = null; try { saved = localStorage.getItem('reduceMotion'); } catch (e) {}
+            const setReduce = (on) => {
+                root.classList.toggle('reduce-motion', on);
+                toggle.setAttribute('aria-checked', String(on));
+                if (on) document.querySelectorAll('.reveal, .stagger').forEach(el => el.classList.add('is-visible'));
+            };
+            setReduce(saved === null ? systemReduce : saved === '1');
+            toggle.addEventListener('click', () => {
+                const on = toggle.getAttribute('aria-checked') !== 'true';
+                setReduce(on); try { localStorage.setItem('reduceMotion', on ? '1' : '0'); } catch (e) {}
+            });
+            const reduced = () => root.classList.contains('reduce-motion');
+
+            // 주요 버튼: 누르면 잠깐 "✓ 클릭됨"
+            window.markClicked = function (btn) {
+                if (!btn || btn.classList.contains('is-clicked')) return;
+                const label = btn.classList.contains('job-card') ? null : btn.querySelector('.label');
+                const original = label ? label.innerHTML : null;
+                btn.classList.add('is-clicked');
+                if (label && !btn.classList.contains('job-card')) label.innerHTML = '<i class="fas fa-check mr-2"></i>클릭됨';
+                else if (btn.id === 'send-btn') btn.firstElementChild.className = 'fas fa-check text-lg';
+                setTimeout(() => {
+                    btn.classList.remove('is-clicked');
+                    if (label) label.innerHTML = original;
+                    else if (btn.id === 'send-btn') btn.firstElementChild.className = 'fas fa-paper-plane text-lg';
+                }, 1200);
+            };
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('.js-click, .job-card, #send-btn');
+                if (!btn) return;
+                markClicked(btn);
+                const target = btn.dataset.target && document.querySelector(btn.dataset.target);
+                if (target) target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+            });
+
+            // 스태거 순서 번호
+            window.indexStagger = function (scope) {
+                (scope || document).querySelectorAll('.stagger').forEach(list => [...list.children].forEach((el, i) => el.style.setProperty('--i', i)));
+            };
+            indexStagger();
+
+            // 스크롤 리빌: 화면에 들어오면 아래에서 위로
+            const io = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+                entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('is-visible'); io.unobserve(en.target); } });
+            }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }) : null;
+            window.observeReveal = function (scope) {
+                (scope || document).querySelectorAll('.reveal:not(.is-visible), .stagger:not(.is-visible)').forEach(el => io ? io.observe(el) : el.classList.add('is-visible'));
+            };
+            observeReveal();
+
+            // 패럴랙스: 배경은 천천히, 콘텐츠는 그대로(빠르게) 움직임
+            const layers = [...document.querySelectorAll('[data-speed]')];
+            const heroArt = document.querySelector('[data-parallax]');
+            let ticking = false;
+            const update = () => {
+                ticking = false;
+                if (reduced()) return;
+                const y = window.scrollY;
+                layers.forEach(el => { el.style.transform = `translate3d(0, ${-y * parseFloat(el.dataset.speed)}px, 0)`; });
+                if (heroArt && window.innerWidth >= 768) heroArt.style.transform = `translate3d(0, ${y * parseFloat(heroArt.dataset.parallax)}px, 0)`;
+            };
+            window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+            update();
+        })();
     </script>
 </body>
 </html>

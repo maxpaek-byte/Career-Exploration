@@ -1,4 +1,190 @@
 // api/gemini.js
+// - 시스템 프롬프트는 서버에만 둡니다. (브라우저에서 바꿔 보낼 수 없게)
+// - 첫 질문(직업 이름)에 대한 결과는 서버 메모리에 저장해 두고 재사용합니다.
+//   같은 직업을 여러 학생이 동시에 물어봐도 Gemini는 한 번만 호출됩니다.
+// - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
+// - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
+
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr, findExposure } from '../lib/sources.js';
+
+const MODEL = 'gemini-2.5-flash';
+
+const SYSTEM_PROMPT = `당신은 '코봇'이라는 귀엽고 친절한 로봇 캐릭터입니다.
+한국 초등학교 5~6학년 학생들의 진로 탐색을 도와줍니다.
+
+[말투]
+- 항상 한국어, 쉬운 단어, 친근한 해요체. 이모지 적극 활용. 긍정적 표현.
+- 사용자가 질문한 직업에 대해서만 정확히 답변. 확실하지 않은 숫자(연봉, 통계)는 쓰지 않기.
+
+[안전 규칙 - 꼭 지키기]
+- 이름, 학교, 주소, 전화번호, 사진 같은 개인정보를 절대 묻지 않기. 학생이 말하면 "개인정보는 말하지 않아도 돼요"라고 부드럽게 알려 주기.
+- 직업이 아니거나, 불법·폭력·성인용·위험한 일을 물으면 혼내지 말고 stage "question"으로 비슷하면서 바람직한 직업을 2~3개 제안하기. (예: "해커" → 정보보안 전문가, 화이트해커)
+- 성별, 외모, 집안 형편, 장애 여부로 직업을 나누거나 "남자/여자 직업"처럼 말하지 않기. 성별 중립 표현 쓰기.
+- 돈을 많이 버는지로 직업의 좋고 나쁨을 비교하지 않기.
+- 추가 질문은 최대 1번만. 직업이 분명하면 바로 결과(stage "result")를 주기.
+
+[AI 대체 점수 기준]
+ai_replacement_score는 "이 직업이 하는 일 중 AI가 대신할 수 있는 일의 비율(%)"입니다. main_tasks 하나하나를 보고 판단하세요.
+- 점수를 높이는 일: 정해진 규칙대로 하는 반복 작업, 문서·숫자·자료 정리, 번역, 정보 찾기
+- 점수를 낮추는 일: 사람을 직접 돌보고 마음을 살피는 일, 현장에서 몸을 쓰는 일, 새로운 아이디어, 책임지는 최종 판단
+- 기준점: 0~30 = 사람이 꼭 필요한 일이 대부분 (예: 소방관, 상담 교사, 간호사) / 31~60 = AI와 함께 일함 (예: 게임 개발자, 기자) / 61~100 = AI가 많은 부분을 도움 (예: 단순 자료 입력원, 번역가)
+- ai_score_reason에는 어떤 일은 AI가 도울 수 있고 어떤 일은 사람이 해야 하는지 함께 쓰기. 점수 숫자는 쓰지 않기(점수는 공개 자료로 바뀔 수 있음).
+- onet_title_en / soc_code: 이 직업과 가장 가까운 미국 O*NET 직업명(영어)과 O*NET-SOC 코드(예: "Firefighters", "33-2011.00"). 모르면 빈 문자열.
+
+${ANTHROPIC_RESEARCH.summary}
+
+[study_now / study_later]
+- study_now: 초등학생이 지금 할 수 있는 일 (학교 과목, 독서, 체험, 습관)
+- study_later: 중학교·고등학교 때 준비할 일 (과목, 동아리, 대회, 체험). 대학교·자격증 이후 이야기는 쓰지 않기.
+
+답변은 아래 JSON 형식으로만 반환하세요.
+{
+  "stage": "question" 혹은 "result",
+  "question": "추가 질문 내용 (stage가 question일때만)",
+  "placeholder": "입력창 힌트 (question일때만)",
+  "skip_button": "건너뛰기 버튼 (question일때만)",
+  "job_name": "직업명 (result일때만)",
+  "job_emoji": "관련 이모지, 사람 모양이면 성별 중립 이모지 (result일때만)",
+  "job_description": "직업 한 줄 설명 (result일때만)",
+  "ai_replacement_score": 숫자(0-100) (result일때만),
+  "ai_score_reason": "점수에 대한 이유 (result일때만)",
+  "main_tasks": ["하는 일1", "하는 일2", "하는 일3"] (result일때만),
+  "future_changes": { "disappearing": "줄어드는 일", "new_emerging": "새로 생기는 역할", "still_important": "여전히 중요한 것" } (result일때만),
+  "study_now": ["초등학생 때 할 일1", "할 일2", "할 일3"] (result일때만),
+  "study_later": ["중고등학교 때 준비할 일1", "할 일2"] (result일때만),
+  "related_jobs": ["관련직업1", "관련직업2"] (result일때만),
+  "onet_title_en": "가장 가까운 미국 O*NET 직업명 (result일때만)",
+  "soc_code": "O*NET-SOC 코드 (result일때만)"
+}`;
+
+// ---- 아동 안전: Gemini에 보내기 전에 걸러냄 ----
+const SAFETY_SETTINGS = [
+    'HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH',
+    'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT'
+].map((category) => ({ category, threshold: 'BLOCK_LOW_AND_ABOVE' }));
+
+const PII_PATTERNS = [
+    /01[016789][\s.-]?\d{3,4}[\s.-]?\d{4}/,            // 휴대전화
+    /\d{2,3}[\s.-]\d{3,4}[\s.-]\d{4}/,                  // 일반 전화
+    /[\w.+-]+@[\w-]+\.[\w.]+/,                          // 이메일
+    /\d{6}[\s-]?[1-4]\d{6}/                              // 주민등록번호
+];
+const BAD_WORDS = ['씨발', '시발', 'ㅅㅂ', 'ㅆㅂ', '병신', 'ㅂㅅ', '개새', '좆', '존나', 'ㅈㄴ', 'fuck', 'shit'];
+
+const reply = (question, placeholder = '궁금한 직업을 알려줘!') =>
+    JSON.stringify({ stage: 'question', question, placeholder, skip_button: '건너뛰기' });
+
+const PII_REPLY = reply('앗, 전화번호나 이메일 같은 개인정보는 코봇에게 알려주지 않아도 돼요! 🔒 궁금한 직업 이름만 알려줄래요?');
+const BAD_WORD_REPLY = reply('고운 말로 다시 물어봐 줄래요? 😊 어떤 직업이 궁금한지 알려줘!');
+const BLOCKED_REPLY = reply('음... 그 이야기는 코봇이 도와주기 어려워요 🙏 대신 관심 있는 직업을 하나 알려줄래요?');
+const TOO_LONG_REPLY = reply('조금만 짧게 말해 줄래요? ✂️ 직업 이름이나 한두 문장이면 충분해요!');
+
+function screenInput(text) {
+    const t = String(text || '');
+    if (PII_PATTERNS.some((re) => re.test(t))) return PII_REPLY;
+    const squashed = t.replace(/[\s.,!?~_-]/g, '').toLowerCase();
+    if (BAD_WORDS.some((w) => squashed.includes(w))) return BAD_WORD_REPLY;
+    return null;
+}
+
+// ---- 요청 횟수 제한 (Gemini를 실제로 부를 때만 셈) ----
+// 한 학교 반 전체가 같은 IP로 접속할 수 있어서 넉넉하게 잡음
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_PER_IP = 120;
+const hits = new Map(); // ip -> [timestamps]
+
+function rateLimited(ip) {
+    const now = Date.now();
+    const list = (hits.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
+    if (list.length >= RATE_MAX_PER_IP) { hits.set(ip, list); return true; }
+    list.push(now); hits.set(ip, list);
+    if (hits.size > 5000) hits.clear();
+    return false;
+}
+
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
+
+// ---- 결과 저장소 (서버가 켜져 있는 동안 유지) ----
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7일
+const CACHE_MAX = 300;
+const cache = new Map();    // key -> { text, at }
+const inFlight = new Map(); // key -> Promise<text>  (동시에 같은 직업을 물으면 한 번만 호출)
+
+const normalizeJob = (s) => String(s || '').replace(/\s+/g, '').toLowerCase().slice(0, 50);
+
+function cacheGet(key) {
+    const hit = cache.get(key);
+    if (!hit) return null;
+    if (Date.now() - hit.at > CACHE_TTL_MS) { cache.delete(key); return null; }
+    return hit.text;
+}
+
+function cacheSet(key, text) {
+    if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // 가장 오래된 것부터 정리
+    cache.set(key, { text, at: Date.now() });
+}
+
+// ---- Gemini 호출 + 자동 재시도 ----
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MAX_ATTEMPTS = 3;
+const MAX_SERVER_WAIT_MS = 12000; // 서버 안에서 기다리는 시간의 합 상한
+
+class BusyError extends Error {
+    constructor(message, retryAfterSec) { super(message); this.retryAfterSec = retryAfterSec; }
+}
+
+function retryDelayFrom(data) {
+    // Gemini 429 응답의 RetryInfo.retryDelay (예: "17s")
+    const info = (data?.error?.details || []).find((d) => String(d['@type'] || '').includes('RetryInfo'));
+    const sec = parseFloat(info?.retryDelay);
+    return Number.isFinite(sec) ? sec * 1000 : null;
+}
+
+async function callGemini(apiKey, contents) {
+    let waited = 0;
+    for (let attempt = 1; ; attempt++) {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+                contents,
+                safetySettings: SAFETY_SETTINGS,
+                generationConfig: { temperature: 0.4, responseMimeType: 'application/json' }
+            })
+        });
+        const data = await response.json().catch(() => ({}));
+
+        if (response.ok) {
+            const candidate = data?.candidates?.[0];
+            if (data?.promptFeedback?.blockReason || candidate?.finishReason === 'SAFETY' || candidate?.finishReason === 'PROHIBITED_CONTENT') {
+                return BLOCKED_REPLY; // 안전 필터에 걸리면 정해진 안내만 보여 줌
+            }
+            const text = candidate?.content?.parts?.[0]?.text;
+            if (!text) throw new Error('Gemini 응답이 비어 있어요.');
+            return text;
+        }
+
+        const retryable = response.status === 429 || response.status === 503;
+        if (!retryable) throw new Error(data?.error?.message || 'Gemini API 통신 에러');
+
+        const suggested = retryDelayFrom(data);
+        const backoff = 1000 * 2 ** (attempt - 1) + Math.random() * 1000; // 1~2초, 2~3초 ...
+        const delay = suggested ?? backoff;
+
+        if (attempt >= MAX_ATTEMPTS || waited + delay > MAX_SERVER_WAIT_MS) {
+            const retryAfterSec = Math.min(30, Math.max(3, Math.ceil((suggested ?? 5000) / 1000)));
+            throw new BusyError('지금 요청이 많아요.', retryAfterSec);
+        }
+        await sleep(delay);
+        waited += delay;
+    }
+}
+
+const isResult = (text) => {
+    try { const o = JSON.parse(text); return o && (o.stage === 'result' || o.job_name); } catch { return false; }
+};
+
 export default async function handler(req, res) {
     // POST 요청만 허용
     if (req.method !== 'POST') {
@@ -11,38 +197,85 @@ export default async function handler(req, res) {
         return res.status(500).json({ error: '서버에 API 키가 설정되지 않았습니다.' });
     }
 
+    // 다른 사이트에서 이 서버를 몰래 쓰지 못하게 같은 주소에서 온 요청만 받음
+    const origin = req.headers.origin;
+    if (origin) {
+        let originHost = '';
+        try { originHost = new URL(origin).host; } catch {}
+        if (originHost !== req.headers.host) return res.status(403).json({ error: '허용되지 않는 접근입니다.' });
+    }
+
+    const tooMany = () => {
+        res.setHeader('Retry-After', '10');
+        return res.status(429).json({ error: '지금 요청이 많아요.', busy: true, retryAfter: 10 });
+    };
+
     try {
-        const { messages, systemPrompt } = req.body;
+        const { job, messages, scoreFor } = req.body || {};
 
-        // Gemini API가 이해할 수 있는 형태로 메시지 변환
-        const geminiContents = messages.map(msg => ({
-            role: msg.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: msg.content }]
-        }));
-
-        // 서버에서 구글 Gemini API 호출 (브라우저에는 절대 노출 안 됨!)
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                contents: geminiContents,
-                generationConfig: { temperature: 0.7, responseMimeType: "application/json" }
-            })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.error?.message || 'Gemini API 통신 에러');
+        // 0) 미리 만든 직업 카드용: Gemini 없이 공개 자료 점수만 찾아 줌
+        if (scoreFor && typeof scoreFor === 'object') {
+            const soc = String(scoreFor.soc || '').slice(0, 12), title = String(scoreFor.title || '').slice(0, 80);
+            const wr = await lookupWr(soc, title).catch(() => null);
+            const exposure = findExposure(soc, title);
+            return res.status(200).json({
+                ...(wr ? { score: Math.round(wr.risk), source: { name: 'Will Robots Take My Job?', occupation: wr.name, url: wr.url } } : { score: null }),
+                exposure
+            });
         }
 
-        // 결과 텍스트만 추출해서 프론트엔드로 전달
-        const rawText = data.candidates[0].content.parts[0].text;
-        res.status(200).json({ result: rawText });
+        // 1) 첫 질문(직업 이름만): 저장된 결과가 있으면 바로 돌려줌
+        if (typeof job === 'string' && job.trim()) {
+            if (job.length > 50) return res.status(200).json({ result: TOO_LONG_REPLY });
+            const screened = screenInput(job);
+            if (screened) return res.status(200).json({ result: screened });
+
+            const key = normalizeJob(job);
+            const saved = cacheGet(key);
+            if (saved) return res.status(200).json({ result: saved, cached: true });
+
+            let pending = inFlight.get(key);
+            if (!pending) {
+                if (rateLimited(clientIp(req))) return tooMany();
+                pending = (async () => {
+                    const jobText = job.trim().slice(0, 100);
+                    const careerNet = await lookupCareerNet(jobText); // 키가 없거나 못 찾으면 null
+                    let text = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + careerNetPrompt(careerNet) }] }]);
+                    text = await attachSources(text, { careerNet });
+                    if (isResult(text)) cacheSet(key, text); // 추가 질문은 저장하지 않음
+                    return text;
+                })()
+                    .finally(() => inFlight.delete(key));
+                inFlight.set(key, pending);
+            }
+            const text = await pending;
+            return res.status(200).json({ result: text });
+        }
+
+        // 2) 이어지는 대화(추가 질문에 대한 답 등): 저장하지 않고 그대로 호출
+        if (!Array.isArray(messages) || messages.length === 0) {
+            return res.status(400).json({ error: '요청 형식이 올바르지 않습니다.' });
+        }
+        const lastUser = [...messages].reverse().find((m) => m.role !== 'assistant');
+        const lastText = String(lastUser?.content || '');
+        if (lastText.length > 300) return res.status(200).json({ result: TOO_LONG_REPLY });
+        const screened = screenInput(lastText);
+        if (screened) return res.status(200).json({ result: screened });
+        if (rateLimited(clientIp(req))) return tooMany();
+
+        const geminiContents = messages.slice(-10).map((msg) => ({
+            role: msg.role === 'assistant' ? 'model' : 'user',
+            parts: [{ text: String(msg.content || '').slice(0, msg.role === 'assistant' ? 4000 : 300) }]
+        }));
+        const text = await attachSources(await callGemini(apiKey, geminiContents));
+        return res.status(200).json({ result: text });
 
     } catch (error) {
+        if (error instanceof BusyError) {
+            res.setHeader('Retry-After', String(error.retryAfterSec));
+            return res.status(429).json({ error: error.message, busy: true, retryAfter: error.retryAfterSec });
+        }
         console.error('Server Error:', error);
-        res.status(500).json({ error: error.message });
+        return res.status(500).json({ error: error.message });
     }
 }

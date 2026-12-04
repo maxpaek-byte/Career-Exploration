@@ -3,180 +3,161 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>미래 직업 탐험대 🚀</title>
+    <title>미래 직업 탐험대</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = { theme: { extend: { colors: { cream: '#FFF4E3', teal: '#36B5BF', indigo: '#3D47A8', ink: '#2B2F6B', orange: '#F26B3A', mustard: '#F5B83D', sky: '#E4F6F7' }, fontFamily: { 'jua': ['Jua', 'sans-serif'] } } } }
+        tailwind.config = { theme: { extend: { colors: { navy: '#1D4F7C', ink: '#24364A', mist: '#E4ECF4', band: '#C9D8E8', blush: '#F7E3E5', rose: '#E7A3A8', accent: '#2F7BC0', coral: '#C9555E' }, fontFamily: { 'jua': ['Jua', 'sans-serif'], 'body': ['"Gowun Dodum"', 'sans-serif'] } } } }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
     <style>
-        :root { --cream: #FFF4E3; --teal: #36B5BF; --indigo: #3D47A8; --ink: #2B2F6B; --orange: #F26B3A; --mustard: #F5B83D; --sky: #E4F6F7; }
-        body { font-family: 'Jua', sans-serif; color: var(--ink); min-height: 100vh; overflow-x: hidden;
-            background-color: var(--cream);
-            background-image: radial-gradient(rgba(242,107,58,0.07) 1.5px, transparent 1.5px), radial-gradient(rgba(54,181,191,0.07) 1.5px, transparent 1.5px);
-            background-size: 28px 28px; background-position: 0 0, 14px 14px; }
-        .star { position: absolute; border-radius: 50%; animation: twinkle infinite ease-in-out; z-index: 0; opacity: 0.35; }
-        /* 손그림 스티커 느낌: 굵은 테두리 + 밀린 그림자 */
-        .sticker { background: #fff; border: 3px solid var(--ink); border-radius: 28px; box-shadow: 6px 6px 0 var(--ink); }
-        .title-main { font-size: clamp(2.8rem, 9vw, 5.5rem); color: var(--indigo); line-height: 1; text-shadow: 4px 4px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 6px 7px 0 rgba(43,47,107,0.18); transform: rotate(-2deg); }
-        .title-sub { font-size: clamp(1.8rem, 5.5vw, 3.2rem); color: var(--teal); line-height: 1; text-shadow: 3px 3px 0 #fff, -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff; }
-        .ribbon { background: var(--indigo); color: #fff; box-shadow: 4px 4px 0 var(--ink); }
-        .kid-btn { color: #fff; border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); transition: transform .15s, box-shadow .15s; text-shadow: 1px 1px 0 rgba(0,0,0,.15); }
-        .kid-btn:hover { transform: translateY(-3px) rotate(-1.5deg); box-shadow: 0 8px 0 var(--ink); }
-        .kid-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-        .kid-btn:nth-child(4n+1) { background: var(--teal); } .kid-btn:nth-child(4n+2) { background: var(--orange); }
-        .kid-btn:nth-child(4n+3) { background: var(--mustard); color: var(--ink); text-shadow: none; } .kid-btn:nth-child(4n+4) { background: var(--indigo); }
-        .spin-slow { animation: spin 9s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .sway { animation: sway 4s ease-in-out infinite; transform-origin: 80% 90%; }
-        @keyframes sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-        .deco { position: absolute; pointer-events: none; z-index: 0; }
-        @media (max-width: 640px) { .deco-toy { opacity: .6; } .deco-kite { width: 56px !important; height: 100px !important; top: 8px !important; left: 4px !important; } .deco-pinwheel { width: 64px !important; height: 104px !important; top: 6px !important; right: 4px !important; } }
-        @media (prefers-reduced-motion: reduce) { .spin-slow, .sway, .float, .star { animation: none !important; } }
-        @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(1); } 50% { opacity: 1; transform: scale(1.2); } }
-        .float { animation: float 3s ease-in-out infinite; }
-        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
-        .fade-in-up { opacity: 0; transform: translateY(20px); animation: fadeInUp 0.6s ease-out forwards; }
+        /* 참고: 차분한 하늘색·분홍 띠, 하얀 둥근 카드, 남색 글씨의 학습 카드 느낌 */
+        :root { --navy: #1D4F7C; --ink: #24364A; --mist: #E4ECF4; --band: #C9D8E8; --blush: #F7E3E5; --rose: #E7A3A8; --accent: #2F7BC0; --coral: #C9555E; }
+        body { font-family: 'Gowun Dodum', sans-serif; background: var(--mist); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+        h1, h2, h3, h4, button, .font-jua { font-family: 'Jua', sans-serif; }
+        .float { animation: float 3.5s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        .fade-in-up { opacity: 0; transform: translateY(16px); animation: fadeInUp 0.5s ease-out forwards; }
         @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
-        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #FFE9CC; } ::-webkit-scrollbar-thumb { background: var(--teal); border-radius: 4px; }
-        .chat-bubble-bot { background-color: var(--sky); color: var(--ink); border: 2px solid var(--teal); border-radius: 22px 22px 22px 4px; }
-        .chat-bubble-user { background-color: #FFE3B8; color: #7A3412; border: 2px solid var(--orange); border-radius: 22px 22px 4px 22px; }
+        ::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: var(--mist); } ::-webkit-scrollbar-thumb { background: var(--band); border-radius: 4px; }
+
+        .card { background: #fff; border-radius: 24px; box-shadow: 0 1px 0 rgba(29,79,124,.05), 0 10px 30px rgba(29,79,124,.08); }
+        .pill { background: #fff; border-radius: 999px; }
+        .hero { background: #D6E2EE; border-radius: 28px; overflow: hidden; }
+        .hero-title { font-size: clamp(2.4rem, 7.5vw, 4.6rem); line-height: 1.05; color: var(--navy); letter-spacing: -0.01em; }
+        .crew { display: flex; justify-content: center; align-items: flex-end; gap: clamp(2px, 1.5vw, 18px); margin-bottom: -6px; }
+        .crew img { width: clamp(44px, 9vw, 92px); height: auto; filter: drop-shadow(0 4px 6px rgba(29,79,124,.15)); transition: transform .2s; }
+        .crew img:hover { transform: translateY(-6px); }
+        @media (max-width: 480px) { .crew img:nth-child(n+7) { display: none; } .crew img { width: 48px; } }
+
+        .bot-avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--mist); display: grid; place-items: center; }
+        .bot-avatar img { width: 40px; height: 40px; }
+        .chat-bubble-bot { background-color: #EEF3F8; color: var(--ink); border-radius: 20px 20px 20px 6px; }
+        .chat-bubble-user { background-color: var(--blush); color: #8E3940; border-radius: 20px 20px 6px 20px; }
+
+        .job-card { background: #fff; border-radius: 20px; border: 2px solid transparent; box-shadow: 0 4px 14px rgba(29,79,124,.08); overflow: hidden; transition: transform .18s, border-color .18s, box-shadow .18s; }
+        .job-card:hover { transform: translateY(-4px); border-color: var(--band); box-shadow: 0 10px 24px rgba(29,79,124,.14); }
+        .job-card:active { transform: translateY(0); }
+        .job-card .art { display: grid; place-items: center; padding: 12px 0 6px; }
+        .job-card:nth-child(odd) .art { background: #DCE6F0; } .job-card:nth-child(even) .art { background: var(--blush); }
+        .job-card img { width: 64px; height: 64px; }
+
+        .glass-card { background: #fff; border-radius: 24px; box-shadow: 0 1px 0 rgba(29,79,124,.05), 0 10px 30px rgba(29,79,124,.08); color: var(--ink); border: 3px solid transparent; }
+        .band-blue { background: var(--band); } .band-pink { background: var(--rose); }
+        .accent-blue { color: var(--accent); } .accent-pink { color: var(--coral); }
+
         .circular-chart { display: block; margin: 0 auto; max-width: 80%; max-height: 250px; }
-        .circle-bg { fill: none; stroke: #e6e6e6; stroke-width: 3.8; }
+        .circle-bg { fill: none; stroke: #E8EEF5; stroke-width: 3.8; }
         .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; transition: stroke-dasharray 1.5s ease-out; }
-        .percentage { fill: #1F2937; font-family: 'Jua', sans-serif; font-size: 0.5em; text-anchor: middle; }
-        .glass-card { background: #fff; border-radius: 28px; box-shadow: 6px 6px 0 var(--ink); color: var(--ink); border: 3px solid var(--ink); transition: transform 0.3s; }
-        .glass-card:hover { transform: translateY(-5px); }
-        .btn-hover { transition: all 0.2s; } .btn-hover:hover { transform: scale(1.05); } .btn-hover:active { transform: scale(0.95); }
-        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: var(--teal); border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
+        .percentage { fill: var(--navy); font-family: 'Jua', sans-serif; font-size: 0.5em; text-anchor: middle; }
+        .btn-hover { transition: all 0.2s; } .btn-hover:hover { transform: translateY(-2px); } .btn-hover:active { transform: translateY(0); }
+        .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: var(--accent); border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
         .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
         @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
         #app-container { position: relative; z-index: 10; }
+        @media (prefers-reduced-motion: reduce) { .float, .fade-in-up { animation: none !important; opacity: 1; transform: none; } }
     </style>
 </head>
-<body class="antialiased font-jua">
+<body class="antialiased">
 
-    <div id="stars-container" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
-    <!-- 배경 장식: 구름, 연, 바람개비, 바닥 (직접 그린 SVG) -->
-    <svg class="deco" style="top:0;left:0;width:100%;height:150px" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 0H1200V70C1150 95 1110 60 1060 80C1010 110 960 70 900 90C850 105 800 75 740 92C690 108 640 78 590 95C530 112 480 80 420 96C370 110 320 78 260 95C200 112 150 80 90 96C50 106 20 92 0 85Z" fill="#fff" opacity=".9"/>
-    </svg>
-    <svg class="deco deco-toy deco-kite sway" style="top:40px;left:2%;width:130px;height:230px" viewBox="0 0 130 230" aria-hidden="true">
-        <g stroke="#2B2F6B" stroke-width="3" stroke-linejoin="round">
-            <path d="M65 5 L120 60 L65 75 Z" fill="#36B5BF"/><path d="M65 5 L10 60 L65 75 Z" fill="#F5B83D"/>
-            <path d="M10 60 L65 75 L65 140 Z" fill="#3D47A8"/><path d="M120 60 L65 75 L65 140 Z" fill="#F26B3A"/>
-        </g>
-        <path d="M65 140 C40 165 95 180 70 200 C55 212 75 222 68 228" fill="none" stroke="#2B2F6B" stroke-width="2.5" stroke-dasharray="1 0"/>
-        <path d="M58 162 l8 5 l-8 5 z M74 162 l-8 5 l8 5 z" fill="#F26B3A"/><path d="M62 195 l8 5 l-8 5 z M78 195 l-8 5 l8 5 z" fill="#36B5BF"/>
-    </svg>
-    <svg class="deco deco-toy deco-pinwheel" style="top:30px;right:2%;width:150px;height:240px" viewBox="0 0 150 240" aria-hidden="true">
-        <line x1="75" y1="80" x2="75" y2="235" stroke="#C98A4B" stroke-width="7" stroke-linecap="round"/>
-        <g class="spin-slow" stroke="#2B2F6B" stroke-width="3" stroke-linejoin="round">
-            <path d="M75 80 L75 10 C110 15 120 45 75 80Z" fill="#F26B3A"/>
-            <path d="M75 80 L145 80 C140 115 110 125 75 80Z" fill="#36B5BF"/>
-            <path d="M75 80 L75 150 C40 145 30 115 75 80Z" fill="#F5B83D"/>
-            <path d="M75 80 L5 80 C10 45 40 35 75 80Z" fill="#3D47A8"/>
-            <circle cx="75" cy="80" r="8" fill="#fff"/>
-        </g>
-    </svg>
-    <svg class="deco" style="bottom:0;left:0;width:100%;height:110px;position:fixed" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 50C150 20 300 70 450 45C600 20 750 65 900 42C1020 25 1110 50 1200 38V110H0Z" fill="#36B5BF" opacity=".9"/>
-        <path d="M0 75C200 55 380 95 600 72C800 52 1000 90 1200 70V110H0Z" fill="#2FA0A9"/>
-    </svg>
-
-    <div id="app-container" class="max-w-5xl mx-auto p-4 md:p-6 lg:p-8 pb-32 fade-in-up">
-        <header class="text-center mb-10 mt-10 relative">
-            <h1 class="mb-6">
-                <span class="title-sub block">미래 직업</span>
-                <span class="title-main block mt-1">탐험대 <span class="float inline-block">🚀</span></span>
-            </h1>
-            <div class="ribbon inline-block rounded-xl px-6 py-2 text-lg md:text-2xl">AI 시대, 내 꿈의 직업은 어떻게 될까?</div>
-            <p class="mt-3 text-indigo text-lg md:text-xl">모든 꿈에는 멋진 모험이 기다려요 ✨</p>
+    <div id="app-container" class="max-w-5xl mx-auto px-4 py-6 md:p-8 fade-in-up">
+        <header class="hero text-center mb-8 pt-8 md:pt-10 px-4">
+            <div class="pill inline-block px-5 py-1.5 text-sm md:text-base text-ink mb-4 shadow-sm">AI 시대, 내 꿈의 직업은 어떻게 될까?</div>
+            <h1 class="hero-title">미래 직업<br>탐험대</h1>
+            <p class="mt-3 text-navy/80 text-base md:text-lg">궁금한 직업을 고르면 <span class="accent-blue font-jua">코봇이</span>가 함께 알아봐 줘요</p>
+            <div class="crew mt-6" aria-hidden="true">
+                <img src="assets/jobs/police.webp" alt=""><img src="assets/jobs/cook.webp" alt=""><img src="assets/jobs/firefighter.webp" alt="">
+                <img src="assets/jobs/mechanic.webp" alt=""><img src="assets/jobs/doctor.webp" alt=""><img src="assets/jobs/office.webp" alt="">
+                <img src="assets/jobs/scientist.webp" alt=""><img src="assets/jobs/teacher.webp" alt="">
+            </div>
         </header>
 
-        <div class="sticker p-4 md:p-8 mb-10">
-            <div id="chat-box" class="flex flex-col gap-6 mb-6 max-h-[500px] overflow-y-auto px-2 pb-4">
+        <div class="card p-4 md:p-8 mb-10">
+            <div id="chat-box" class="flex flex-col gap-5 mb-6 max-h-[500px] overflow-y-auto px-1 pb-2">
                 <div class="flex items-end gap-3">
-                    <div class="text-5xl drop-shadow-md float">🤖</div>
+                    <div class="bot-avatar"><img src="assets/jobs/robot.webp" alt="코봇이"></div>
                     <div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg md:text-xl">
                         안녕! 나는 코봇이야 ✨<br>너의 꿈의 직업을 같이 탐험해 보자!<br>무슨 직업에 관심이 있니?
                     </div>
                 </div>
             </div>
 
-            <div id="quick-select" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-                <button onclick="selectJob('의사')" class="kid-btn py-3 font-bold text-lg">🩺 의사</button>
-                <button onclick="selectJob('선생님')" class="kid-btn py-3 font-bold text-lg">📚 선생님</button>
-                <button onclick="selectJob('게임 개발자')" class="kid-btn py-3 font-bold text-lg">💻 게임 개발자</button>
-                <button onclick="selectJob('유튜버')" class="kid-btn py-3 font-bold text-lg">🎥 유튜버</button>
-                <button onclick="selectJob('과학자')" class="kid-btn py-3 font-bold text-lg">🔬 과학자</button>
-                <button onclick="selectJob('소방관')" class="kid-btn py-3 font-bold text-lg">🚒 소방관</button>
-                <button onclick="selectJob('요리사')" class="kid-btn py-3 font-bold text-lg">🍳 요리사</button>
-                <button onclick="selectJob('스마트팜 농부')" class="kid-btn py-3 font-bold text-lg">🌱 스마트팜 농부</button>
+            <div id="quick-select" class="grid grid-cols-2 sm:grid-cols-4 gap-3 md:gap-4 mb-6">
+                <button onclick="selectJob('의사')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/doctor.webp" alt=""></span><span class="block py-2.5">의사</span></button>
+                <button onclick="selectJob('선생님')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/teacher.webp" alt=""></span><span class="block py-2.5">선생님</span></button>
+                <button onclick="selectJob('게임 개발자')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/developer.webp" alt=""></span><span class="block py-2.5">게임 개발자</span></button>
+                <button onclick="selectJob('유튜버')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/youtuber.webp" alt=""></span><span class="block py-2.5">유튜버</span></button>
+                <button onclick="selectJob('과학자')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/scientist.webp" alt=""></span><span class="block py-2.5">과학자</span></button>
+                <button onclick="selectJob('소방관')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/firefighter.webp" alt=""></span><span class="block py-2.5">소방관</span></button>
+                <button onclick="selectJob('요리사')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/cook.webp" alt=""></span><span class="block py-2.5">요리사</span></button>
+                <button onclick="selectJob('스마트팜 농부')" class="job-card text-navy text-lg"><span class="art"><img src="assets/jobs/farmer.webp" alt=""></span><span class="block py-2.5">스마트팜 농부</span></button>
             </div>
 
             <form id="chat-form" onsubmit="handleChatSubmit(event)" class="relative flex items-center gap-2">
-                <input type="text" id="user-input" maxlength="100" placeholder="어떤 직업이 궁금해?" class="w-full bg-white text-ink text-lg md:text-xl rounded-full py-4 pl-6 pr-16 border-[3px] border-ink focus:outline-none focus:ring-4 focus:ring-mustard" autocomplete="off" required>
-                <button type="submit" class="absolute right-2 top-2 bottom-2 bg-orange text-white rounded-full w-12 h-12 flex items-center justify-center btn-hover border-2 border-ink" aria-label="보내기">
-                    <i class="fas fa-paper-plane text-xl"></i>
+                <input type="text" id="user-input" maxlength="100" placeholder="어떤 직업이 궁금해?" class="w-full bg-white text-ink text-lg md:text-xl rounded-full py-4 pl-6 pr-16 border-2 border-band focus:outline-none focus:border-accent focus:ring-4 focus:ring-accent/15" autocomplete="off" required>
+                <button type="submit" class="absolute right-2 top-2 bottom-2 bg-navy text-white rounded-full w-12 h-12 flex items-center justify-center btn-hover hover:bg-accent" aria-label="보내기">
+                    <i class="fas fa-paper-plane text-lg"></i>
                 </button>
             </form>
             <div id="skip-btn-container" class="hidden text-center mt-3">
-                <button onclick="skipQuestion()" id="skip-btn" class="text-indigo/70 hover:text-indigo underline text-base transition-colors">건너뛰기</button>
+                <button onclick="skipQuestion()" id="skip-btn" class="text-navy/60 hover:text-navy underline text-base transition-colors">건너뛰기</button>
             </div>
         </div>
 
-        <div id="result-container" class="hidden flex-col gap-8 pb-32">
-            <div class="text-center w-full mb-4"><h2 class="title-sub" style="color: var(--orange)">탐험 결과 도착! 🎉</h2></div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <div class="glass-card p-8 flex flex-col items-center justify-center fade-in-up" id="card-gauge">
-                    <h3 class="text-2xl font-bold text-indigo mb-1 text-center">AI가 대신할 수 있는 일 🤖</h3>
-                    <p class="text-sm text-gray-500 mb-3 text-center">이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요.<br>코봇이의 예상일 뿐, 정답은 아니에요!</p>
-                    <div class="relative w-full flex justify-center">
-                        <svg viewBox="0 0 36 36" class="circular-chart text-green-500 w-48 h-48 drop-shadow-md">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <path class="circle" id="ai-gauge-path" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                            <text x="18" y="20.35" class="percentage" id="ai-gauge-text">0%</text>
-                        </svg>
-                    </div>
-                    <div id="ai-gauge-label" class="mt-6 text-xl font-bold text-center px-4 py-2 rounded-2xl bg-gray-100 shadow-sm w-full">계산 중...</div>
-                    <p id="ai-gauge-reason" class="mt-4 text-gray-600 text-center leading-relaxed font-medium">설명을 불러오는 중입니다...</p>
+        <div id="result-container" class="hidden flex-col gap-6 md:gap-8 pb-16">
+            <div class="text-center w-full"><h2 class="text-3xl md:text-5xl text-navy"><span class="accent-pink">탐험</span> 결과가 도착했어요!</h2></div>
+
+            <div class="card overflow-hidden fade-in-up grid grid-cols-1 md:grid-cols-[200px_1fr]">
+                <div class="band-blue flex items-center justify-center py-6 md:py-0">
+                    <div id="job-art" class="float"><span id="job-emoji" class="text-7xl">❓</span></div>
                 </div>
-                <div class="glass-card p-8 flex flex-col fade-in-up" style="border-color: #FBBF24;">
-                    <div class="text-center mb-6">
-                        <div id="job-emoji" class="text-6xl mb-4 float inline-block drop-shadow-sm">❓</div>
-                        <h3 id="job-name" class="text-3xl font-bold text-indigo mb-2">직업 이름</h3>
-                        <p id="job-desc" class="text-lg text-gray-600 font-medium">직업 한 줄 설명이 여기에 들어갑니다.</p>
-                    </div>
-                    <div class="bg-yellow-50 rounded-2xl p-5 flex-grow border border-yellow-200">
-                        <h4 class="font-bold text-yellow-800 mb-4 flex items-center text-xl"><i class="fas fa-clipboard-list mr-2"></i> 이런 일을 해요!</h4>
-                        <ul id="job-tasks" class="space-y-3 text-gray-700 text-lg"></ul>
-                    </div>
+                <div class="p-6 md:p-8">
+                    <div class="inline-block rounded-full px-4 py-1 text-sm text-ink bg-mist mb-2">이 직업은</div>
+                    <h3 id="job-name" class="text-3xl md:text-4xl text-navy mb-2">직업 이름</h3>
+                    <p id="job-desc" class="text-lg text-ink/80 mb-5">직업 한 줄 설명이 여기에 들어갑니다.</p>
+                    <h4 class="text-xl text-navy mb-3"><span class="accent-blue">이런 일</span>을 해요</h4>
+                    <ul id="job-tasks" class="space-y-2 text-ink text-lg"></ul>
                 </div>
             </div>
-            <div class="glass-card p-8 fade-in-up border-b-4 border-indigo-400">
-                <h3 class="text-2xl md:text-3xl font-bold text-indigo mb-6 text-center flex items-center justify-center"><i class="fas fa-crystal-ball mr-3 text-indigo-500"></i> 2035년엔 이렇게 바뀔 거야!</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-red-50 rounded-2xl p-5 border border-red-100"><div class="text-3xl mb-3">📉</div><h4 class="font-bold text-red-700 mb-2 text-xl">줄어드는 일</h4><p id="future-disappearing" class="text-gray-700"></p></div>
-                    <div class="bg-green-50 rounded-2xl p-5 border border-green-100"><div class="text-3xl mb-3">✨</div><h4 class="font-bold text-green-700 mb-2 text-xl">새로 생기는 역할</h4><p id="future-emerging" class="text-gray-700"></p></div>
-                    <div class="bg-blue-50 rounded-2xl p-5 border border-blue-100"><div class="text-3xl mb-3">💎</div><h4 class="font-bold text-blue-700 mb-2 text-xl">여전히 중요한 것</h4><p id="future-important" class="text-gray-700"></p></div>
+
+            <div class="glass-card p-6 md:p-8 fade-in-up grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6 items-center" id="card-gauge">
+                <div class="relative w-full flex justify-center">
+                    <svg viewBox="0 0 36 36" class="circular-chart w-44 h-44">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="ai-gauge-path" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="ai-gauge-text">0%</text>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-2xl md:text-3xl text-navy mb-1"><span class="accent-blue">AI</span>가 대신할 수 있는 일</h3>
+                    <p class="text-sm text-ink/60 mb-4">이 직업이 하는 일 중 AI가 대신할 수 있는 비율이에요. 코봇이의 예상일 뿐, 정답은 아니에요!</p>
+                    <div id="ai-gauge-label" class="text-xl font-jua inline-block px-4 py-2 rounded-2xl bg-mist mb-3">계산 중...</div>
+                    <p id="ai-gauge-reason" class="text-ink/80 leading-relaxed">설명을 불러오는 중입니다...</p>
                 </div>
             </div>
-            <div class="glass-card p-8 fade-in-up ">
-                <h3 class="text-2xl md:text-3xl font-bold text-indigo mb-8 text-center flex items-center justify-center"><i class="fas fa-book-open mr-3 text-teal"></i> 코봇이의 추천 공부 가이드</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-                    <div><h4 class="font-bold text-xl text-indigo mb-4 bg-sky inline-block px-4 py-1 rounded-full">🌱 초등학생 때 할 일</h4><ul id="study-now" class="space-y-4 text-gray-700 text-lg ml-2"></ul></div>
-                    <div><h4 class="font-bold text-xl text-indigo mb-4 bg-sky inline-block px-4 py-1 rounded-full">🌿 중고등학교 때 준비</h4><ul id="study-later" class="space-y-4 text-gray-700 text-lg ml-2"></ul></div>
+
+            <div class="glass-card p-6 md:p-8 fade-in-up">
+                <h3 class="text-2xl md:text-3xl text-navy mb-6 text-center"><span class="accent-pink">2035년</span>에는 이렇게 바뀔 거예요</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-5">
+                    <div class="rounded-2xl p-5 bg-blush"><div class="text-3xl mb-2">📉</div><h4 class="text-xl mb-2 accent-pink">줄어드는 일</h4><p id="future-disappearing" class="text-ink/85"></p></div>
+                    <div class="rounded-2xl p-5 bg-mist"><div class="text-3xl mb-2">✨</div><h4 class="text-xl mb-2 accent-blue">새로 생기는 역할</h4><p id="future-emerging" class="text-ink/85"></p></div>
+                    <div class="rounded-2xl p-5" style="background:#EAF3EE"><div class="text-3xl mb-2">💎</div><h4 class="text-xl mb-2" style="color:#2E7D5B">여전히 중요한 것</h4><p id="future-important" class="text-ink/85"></p></div>
                 </div>
-                <hr class="border-gray-200 mb-6">
-                <div><h4 class="font-bold text-lg text-gray-500 mb-4 text-center">관련된 직업들도 알아볼까?</h4><div id="related-jobs" class="flex flex-wrap justify-center gap-3"></div></div>
             </div>
-            <div class="glass-card p-6 fade-in-up text-center" style="background: var(--sky)">
-                <div class="flex flex-col md:flex-row justify-center gap-4">
-                    <button onclick="resetSearch()" class="kid-btn font-bold py-3 px-8 text-lg w-full md:w-auto" style="background: var(--teal)"><i class="fas fa-search mr-2"></i> 다른 직업 탐험하기</button>
-                    <button onclick="location.reload()" class="kid-btn font-bold py-3 px-8 text-lg w-full md:w-auto" style="background: var(--orange)"><i class="fas fa-refresh mr-2"></i> 처음으로 돌아가기</button>
+
+            <div class="glass-card p-6 md:p-8 fade-in-up">
+                <h3 class="text-2xl md:text-3xl text-navy mb-6 text-center"><span class="accent-blue">코봇이</span>의 추천 공부 가이드</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 mb-8">
+                    <div><h4 class="text-xl text-navy mb-4 bg-mist inline-block px-4 py-1 rounded-full">🌱 초등학생 때 할 일</h4><ul id="study-now" class="space-y-3 text-ink text-lg ml-1"></ul></div>
+                    <div><h4 class="text-xl text-navy mb-4 bg-blush inline-block px-4 py-1 rounded-full">🌿 중고등학교 때 준비</h4><ul id="study-later" class="space-y-3 text-ink text-lg ml-1"></ul></div>
                 </div>
+                <hr class="border-mist border-t-2 mb-6">
+                <div><h4 class="text-lg text-ink/60 mb-4 text-center">관련된 직업들도 알아볼까요?</h4><div id="related-jobs" class="flex flex-wrap justify-center gap-3"></div></div>
+            </div>
+
+            <div class="flex flex-col md:flex-row justify-center gap-3 md:gap-4 fade-in-up">
+                <button onclick="resetSearch()" class="bg-navy text-white py-3 px-8 rounded-full text-lg btn-hover hover:bg-accent w-full md:w-auto"><i class="fas fa-search mr-2"></i> 다른 직업 탐험하기</button>
+                <button onclick="location.reload()" class="bg-white text-navy py-3 px-8 rounded-full text-lg btn-hover border-2 border-band hover:border-accent w-full md:w-auto"><i class="fas fa-rotate-left mr-2"></i> 처음으로 돌아가기</button>
             </div>
         </div>
     </div>
@@ -242,27 +223,13 @@
         const BUSY_MESSAGE = "코봇이가 지금 너무 바빠요 😵‍💫<br>조금 뒤에 다시 물어봐 줄래?";
         class BusyError extends Error {}
 
-        window.onload = () => { createStars(); };
-
-        function createStars() {
-            const container = document.getElementById('stars-container');
-            for(let i=0; i<30; i++){
-                const star = document.createElement('div');
-                star.className = 'star'; star.style.backgroundColor = ['#36B5BF', '#F26B3A', '#F5B83D', '#3D47A8'][i % 4];
-                star.style.width = (Math.random() * 6 + 4) + 'px'; star.style.height = star.style.width;
-                star.style.left = Math.random() * 100 + 'vw'; star.style.top = Math.random() * 100 + 'vh';
-                star.style.animationDuration = (Math.random() * 3 + 2) + 's'; star.style.animationDelay = (Math.random() * 2) + 's';
-                container.appendChild(star);
-            }
-        }
-
         function scrollToBottom() { const chatBox = document.getElementById('chat-box'); chatBox.scrollTop = chatBox.scrollHeight; }
 
         function appendBotMessage(htmlContent, isTyping = false) {
             const chatBox = document.getElementById('chat-box'); const id = 'msg-' + Date.now();
             const msgDiv = document.createElement('div'); msgDiv.className = "flex items-end gap-3 fade-in-up"; msgDiv.id = id;
             const typingHtml = isTyping ? `<div class="typing-indicator"><span></span><span></span><span></span></div>` : htmlContent;
-            msgDiv.innerHTML = `<div class="text-4xl drop-shadow-md">🤖</div><div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg">${typingHtml}</div>`;
+            msgDiv.innerHTML = `<div class="bot-avatar"><img src="assets/jobs/robot.webp" alt="코봇이"></div><div class="chat-bubble-bot p-4 md:p-5 max-w-[80%] text-lg">${typingHtml}</div>`;
             chatBox.appendChild(msgDiv); scrollToBottom(); return id;
         }
 
@@ -390,9 +357,9 @@
 
         function renderResultCards(data) {
             const container = document.getElementById('result-container'); container.classList.remove('hidden'); container.classList.add('flex');
-            document.getElementById('job-emoji').innerText = data.job_emoji || "✨"; document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";
+            setJobArt(data.job_name, data.job_emoji); document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";
             
-            fillList(document.getElementById('job-tasks'), data.main_tasks, `<span class="text-yellow-500 mr-2 text-xl">✔️</span> `);
+            fillList(document.getElementById('job-tasks'), data.main_tasks, `<i class="fas fa-check text-accent mr-3 mt-1.5 text-sm"></i>`);
 
             if (data.future_changes) {
                 document.getElementById('future-disappearing').innerText = data.future_changes.disappearing;
@@ -400,14 +367,14 @@
                 document.getElementById('future-important').innerText = data.future_changes.still_important;
             }
 
-            fillList(document.getElementById('study-now'), data.study_now, `<i class="fas fa-star text-yellow-400 mr-3 mt-1 text-sm"></i> `);
+            fillList(document.getElementById('study-now'), data.study_now, `<i class="fas fa-circle text-band mr-3 mt-2 text-[8px]"></i>`);
 
-            fillList(document.getElementById('study-later'), data.study_later, `<i class="fas fa-check text-green-500 mr-3 mt-1 text-sm"></i> `);
+            fillList(document.getElementById('study-later'), data.study_later, `<i class="fas fa-circle text-rose mr-3 mt-2 text-[8px]"></i>`);
 
             const relatedContainer = document.getElementById('related-jobs'); relatedContainer.innerHTML = '';
             (data.related_jobs || []).forEach(job => {
                 const btn = document.createElement('button');
-                btn.className = "bg-white text-ink px-4 py-2 rounded-full text-base font-bold border-2 border-ink btn-hover hover:bg-mustard";
+                btn.className = "bg-white text-navy px-4 py-2 rounded-full text-base border-2 border-band btn-hover hover:border-accent";
                 btn.textContent = job;
                 btn.onclick = () => { resetSearch(); selectJob(job); }; // 새 탐험으로 시작해야 저장된 결과를 다시 쓸 수 있어요
                 relatedContainer.appendChild(btn);
@@ -420,14 +387,35 @@
             }, 300);
         }
 
+        // 직업 이름에 맞는 그림이 있으면 그림을, 없으면 이모지를 보여 줘요. (그림: Microsoft Fluent Emoji, MIT 라이선스)
+        const JOB_ART = [
+            [/의사|간호|약사|치료사|수의사/, 'doctor'], [/선생|교사|교수|강사/, 'teacher'],
+            [/개발자|프로그래머|엔지니어|코딩|데이터|AI/, 'developer'], [/유튜버|크리에이터|PD|영상|감독|방송/, 'youtuber'],
+            [/과학자|연구원|화학|생물/, 'scientist'], [/소방/, 'firefighter'], [/요리|셰프|제빵|파티시에|바리스타/, 'cook'],
+            [/농부|농업|스마트팜|어부/, 'farmer'], [/경찰|경호/, 'police'], [/정비|기계|자동차|수리/, 'mechanic'],
+            [/조종사|파일럿|승무원/, 'pilot'], [/우주/, 'astronaut'], [/화가|디자이너|작가|예술|만화|웹툰|일러스트/, 'artist'],
+            [/가수|배우|아이돌|음악|연예|댄서/, 'singer'], [/판사|변호사|검사/, 'judge'], [/건설|건축|목수/, 'construction'],
+            [/회사원|공무원|회계|은행|사무/, 'office']
+        ];
+        function setJobArt(name, emoji) {
+            const box = document.getElementById('job-art'); box.innerHTML = '';
+            const hit = JOB_ART.find(([re]) => re.test(String(name || '')));
+            if (hit) {
+                const img = document.createElement('img'); img.src = `assets/jobs/${hit[1]}.webp`; img.alt = ''; img.className = 'w-28 h-28 md:w-36 md:h-36';
+                box.appendChild(img);
+            } else {
+                const span = document.createElement('span'); span.className = 'text-7xl'; span.textContent = emoji || '✨'; box.appendChild(span);
+            }
+        }
+
         function animateGauge(score) {
             const path = document.getElementById('ai-gauge-path'); const text = document.getElementById('ai-gauge-text');
             const label = document.getElementById('ai-gauge-label'); const card = document.getElementById('card-gauge');
-            let colorClass = score <= 30 ? "text-green-500" : (score <= 60 ? "text-yellow-400" : "text-orange-500");
-            let labelHtml = score <= 30 ? "<span class='text-green-600'>🌟 사람의 역할이 아주 중요해요!</span>" : (score <= 60 ? "<span class='text-yellow-600'>⚡ AI와 함께 일하게 될 거예요</span>" : "<span class='text-orange-600'>🤖 AI가 많은 역할을 도울 거예요</span>");
+            let colorClass = score <= 30 ? "text-[#3A9B74]" : (score <= 60 ? "text-[#2F7BC0]" : "text-[#C9555E]");
+            let labelHtml = score <= 30 ? "<span class='text-[#2E7D5B]'>🌟 사람의 역할이 아주 중요해요!</span>" : (score <= 60 ? "<span class='text-[#2F7BC0]'>⚡ AI와 함께 일하게 될 거예요</span>" : "<span class='text-[#C9555E]'>🤖 AI가 많은 역할을 도울 거예요</span>");
             
             path.className.baseVal = `circle ${colorClass}`; label.innerHTML = labelHtml;
-            card.style.borderColor = score <= 30 ? "#a7f3d0" : (score <= 60 ? "#fde047" : "#fdba74");
+            card.style.borderColor = "transparent";
 
             let current = 0; const timer = setInterval(() => {
                 current += score / 75; if (current >= score) { current = score; clearInterval(timer); }

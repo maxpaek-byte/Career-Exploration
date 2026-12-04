@@ -233,6 +233,11 @@
                     </svg>
                     <div id="ai-gauge-label" class="text-lg font-jua inline-block px-4 py-2 rounded-2xl bg-mist my-3">계산 중...</div>
                     <p id="ai-gauge-reason" class="text-ink/80 leading-relaxed">설명을 불러오는 중입니다...</p>
+                    <div id="ai-exposure" class="hidden w-full mt-4 pt-4 border-t-2 border-dashed border-band text-left">
+                        <p class="font-jua text-navy text-lg">🤖 지금 실제로 AI가 쓰이는 일 <span id="ai-exposure-pct" class="text-accent">0%</span></p>
+                        <div class="w-full h-3 rounded-full bg-mist mt-2 overflow-hidden" aria-hidden="true"><div id="ai-exposure-bar" class="h-full rounded-full bg-accent" style="width:0%;transition:width .8s ease"></div></div>
+                        <p id="ai-exposure-note" class="text-sm text-ink/65 mt-2"></p>
+                    </div>
                 </article>
 
                 <article class="card lift p-6 bg-blush" style="background:var(--blush)"><div class="text-3xl mb-2">📉</div><h4 class="text-xl mb-2 text-coral">2035년에 줄어드는 일</h4><p id="future-disappearing" class="text-ink/85"></p></article>
@@ -403,6 +408,10 @@
                             result.ai_replacement_score = d.score; result.ai_score_source = d.source;
                             result.sources = [{ name: `Will Robots Take My Job? '${d.source.occupation}' (미국 직업 기준)`, url: d.source.url }, ANTHROPIC_SOURCE];
                         }
+                        if (r.ok && d.exposure && Number.isFinite(d.exposure.percent)) {
+                            result.ai_exposure = d.exposure;
+                            result.sources.push({ name: `Anthropic Economic Index 직업별 데이터 (CC BY) '${d.exposure.occupation}'`, url: 'https://huggingface.co/datasets/Anthropic/EconomicIndex' });
+                        }
                     } catch (e) { /* 미리 만든 점수 사용 */ }
                     const text = JSON.stringify(result);
                     chatHistory.push({ role: "assistant", content: text });
@@ -483,6 +492,22 @@
             }
         }
 
+        // Anthropic 연구의 직업별 "실제 AI 사용 비율"(observed exposure)
+        function renderExposure(ex) {
+            const box = document.getElementById('ai-exposure');
+            if (!ex || !Number.isFinite(Number(ex.percent))) { box.classList.add('hidden'); return; }
+            const pct = Math.max(0, Math.min(100, Math.round(Number(ex.percent))));
+            box.classList.remove('hidden');
+            document.getElementById('ai-exposure-pct').textContent = pct + '%';
+            const bar = document.getElementById('ai-exposure-bar'); bar.style.width = '0%';
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = pct + '%'; }));
+            const note = document.getElementById('ai-exposure-note');
+            const who = `미국 '${ex.occupation || ''}' 직업 기준 (Anthropic 연구, 2026).`;
+            note.textContent = (pct === 0
+                ? '아직 이 직업의 일에는 AI가 거의 쓰이지 않아요. '
+                : `이 직업이 하는 일 중 약 ${pct}%에 사람들이 실제로 AI를 쓰고 있어요. AI가 할 수 있는 것과 실제로 쓰이는 것은 달라요. `) + who;
+        }
+
         function renderSources(list) {
             const ul = document.getElementById('sources-list'); ul.innerHTML = '';
             const items = (Array.isArray(list) && list.length ? list : [ANTHROPIC_SOURCE]).slice(0, 5);
@@ -532,6 +557,7 @@
                 animateGauge(Math.max(0, Math.min(100, Number(data.ai_replacement_score) || 0)));
                 document.getElementById('ai-gauge-reason').innerText = data.ai_score_reason;
                 renderScoreNote(data.ai_score_source);
+                renderExposure(data.ai_exposure);
             }, 300);
         }
 

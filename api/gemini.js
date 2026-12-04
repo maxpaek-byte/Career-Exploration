@@ -5,7 +5,7 @@
 // - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
 // - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
 
-import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr } from '../lib/sources.js';
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr, findExposure } from '../lib/sources.js';
 
 const MODEL = 'gemini-2.5-flash';
 
@@ -215,8 +215,13 @@ export default async function handler(req, res) {
 
         // 0) 미리 만든 직업 카드용: Gemini 없이 공개 자료 점수만 찾아 줌
         if (scoreFor && typeof scoreFor === 'object') {
-            const wr = await lookupWr(String(scoreFor.soc || '').slice(0, 12), String(scoreFor.title || '').slice(0, 80)).catch(() => null);
-            return res.status(200).json(wr ? { score: Math.round(wr.risk), source: { name: 'Will Robots Take My Job?', occupation: wr.name, url: wr.url } } : { score: null });
+            const soc = String(scoreFor.soc || '').slice(0, 12), title = String(scoreFor.title || '').slice(0, 80);
+            const wr = await lookupWr(soc, title).catch(() => null);
+            const exposure = findExposure(soc, title);
+            return res.status(200).json({
+                ...(wr ? { score: Math.round(wr.risk), source: { name: 'Will Robots Take My Job?', occupation: wr.name, url: wr.url } } : { score: null }),
+                exposure
+            });
         }
 
         // 1) 첫 질문(직업 이름만): 저장된 결과가 있으면 바로 돌려줌

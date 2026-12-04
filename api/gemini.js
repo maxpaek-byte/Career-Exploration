@@ -31,7 +31,7 @@ ai_replacement_score는 "이 직업이 하는 일 중 AI가 대신할 수 있는
 - ai_score_reason에는 어떤 일은 AI가 도울 수 있고 어떤 일은 사람이 해야 하는지 함께 쓰기. 점수 숫자는 쓰지 않기(점수는 공개 자료로 바뀔 수 있음).
 - onet_title_en / soc_code: 이 직업과 가장 가까운 미국 O*NET 직업명(영어)과 O*NET-SOC 코드(예: "Firefighters", "33-2011.00"). 모르면 빈 문자열.
   · 그 직업의 대표적인 실무자를 고르세요. 직업 이름에 '관리자·감독·대표'가 없으면 Managers/Supervisors/Chief 직업을 고르지 마세요.
-  · 넓은 직업은 가장 흔한 세부 직업을 고르세요. 예: 과학자 → "Biological Scientists, All Other"(19-1029.00), 요리사 → "Cooks, Restaurant"(35-2014.00), 가수 → "Musicians and Singers"(27-2042.00).
+  · 넓은 직업은 가장 흔한 세부 직업을 고르세요. 예: 과학자 → "Chemists"(19-2031.00), 요리사 → "Cooks, Restaurant"(35-2014.00), 가수 → "Musicians and Singers"(27-2042.00).
   · 직업명과 코드가 서로 같은 직업이어야 해요.
 
 ${ANTHROPIC_RESEARCH.summary}

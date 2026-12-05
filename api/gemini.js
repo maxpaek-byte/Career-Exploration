@@ -5,7 +5,7 @@
 // - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
 // - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
 
-import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, attachSources, lookupWr, findExposure, resolveOccupation, sourcesStatus } from '../lib/sources.js';
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, lookupJunior, juniorPrompt, careerNetCheck, attachSources, lookupWr, findExposure, resolveOccupation, sourcesStatus } from '../lib/sources.js';
 
 const MODEL = 'gemini-2.5-flash';
 
@@ -124,9 +124,9 @@ function cacheGet(key) {
 
 // Gemini 원문(text)과 커리어넷 자료를 저장하고, 출처·점수는 보여 줄 때마다 새로 붙임
 // (공개 자료를 잠깐 못 불러왔을 때 점수·출처가 빠진 결과가 7일 동안 남지 않게)
-function cacheSet(key, text, careerNet) {
+function cacheSet(key, text, careerNet, junior) {
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value); // 가장 오래된 것부터 정리
-    cache.set(key, { text, careerNet, at: Date.now() });
+    cache.set(key, { text, careerNet, junior, at: Date.now() });
 }
 
 // ---- Gemini 호출 + 자동 재시도 ----
@@ -194,7 +194,9 @@ export default async function handler(req, res) {
     // POST 요청만 허용
     // 상태 확인용: 공개 자료를 잘 불러오고 있는지 (비밀 정보는 내보내지 않음)
     if (req.method === 'GET' && req.query && req.query.status !== undefined) {
-        return res.status(200).json(await sourcesStatus());
+        const status = await sourcesStatus();
+        if (req.query.check !== undefined) status.careerNetCheck = await careerNetCheck();
+        return res.status(200).json(status);
     }
     if (req.method !== 'POST') {
         return res.status(405).json({ error: '허용되지 않는 접근입니다.' });
@@ -241,17 +243,18 @@ export default async function handler(req, res) {
 
             const key = normalizeJob(job);
             const saved = cacheGet(key);
-            if (saved) return res.status(200).json({ result: await attachSources(saved.text, { careerNet: saved.careerNet, jobQuery: job }), cached: true });
+            if (saved) return res.status(200).json({ result: await attachSources(saved.text, { careerNet: saved.careerNet, junior: saved.junior, jobQuery: job }), cached: true });
 
             let pending = inFlight.get(key);
             if (!pending) {
                 if (rateLimited(clientIp(req))) return tooMany();
                 pending = (async () => {
                     const jobText = job.trim().slice(0, 100);
-                    const careerNet = await lookupCareerNet(jobText); // 키가 없거나 못 찾으면 null
-                    const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + careerNetPrompt(careerNet) }] }]);
-                    if (isResult(raw)) cacheSet(key, raw, careerNet); // 추가 질문은 저장하지 않음
-                    return attachSources(raw, { careerNet, jobQuery: jobText });
+                    // 키가 없거나 못 찾으면 null (두 자료를 동시에 조회)
+                    const [careerNet, junior] = await Promise.all([lookupCareerNet(jobText), lookupJunior(jobText)]);
+                    const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + juniorPrompt(junior) + careerNetPrompt(careerNet) }] }]);
+                    if (isResult(raw)) cacheSet(key, raw, careerNet, junior); // 추가 질문은 저장하지 않음
+                    return attachSources(raw, { careerNet, junior, jobQuery: jobText });
                 })()
                     .finally(() => inFlight.delete(key));
                 inFlight.set(key, pending);

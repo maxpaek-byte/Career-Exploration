@@ -251,6 +251,7 @@
                     <h4 class="text-xl text-navy mb-2">📚 이 결과의 출처</h4>
                     <p class="text-sm text-ink/65 mb-3">코봇은 아래 자료를 참고해서 설명해요. 미국 자료는 한국과 다를 수 있어요.</p>
                     <ul id="sources-list" class="space-y-1.5 text-ink/85"></ul>
+                    <p id="junior-video" class="hidden mt-3 text-ink/85"></p>
                 </article>
             </div>
 
@@ -525,8 +526,18 @@
             }
         }
 
+        // 커리어넷 주니어 직업정보에 직업 영상이 있으면 링크로만 안내
+        function renderJuniorVideo(v) {
+            const p = document.getElementById('junior-video'); p.innerHTML = ''; p.classList.add('hidden');
+            const url = v && safeUrl(v.url); if (!url) return;
+            const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.className = 'underline text-accent';
+            a.textContent = v.title || '직업 소개 영상';
+            p.append('▶ 커리어넷 직업 영상: ', a); p.classList.remove('hidden');
+        }
+
         function renderResultCards(data) {
             renderSources(data.sources);
+            renderJuniorVideo(data.junior_video);
             const container = document.getElementById('result-container'); container.classList.remove('hidden'); container.classList.add('flex');
             if (window.observeReveal) { indexStagger(container); observeReveal(container); }
             setJobArt(data.job_name, data.job_emoji); document.getElementById('job-name').innerText = data.job_name || "멋진 직업"; document.getElementById('job-desc').innerText = data.job_description || "";

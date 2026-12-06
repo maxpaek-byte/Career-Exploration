@@ -191,6 +191,66 @@ async function callGemini(apiKey, contents) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// 공개 점수(Will Robots)가 없는 직업의 AI 점수를 늘 같게 만들기
+// 긴 답변과 따로, 직업 이름만으로 5가지 항목을 0~4로 매기게 하고(온도 0) 점수는 서버가 공식으로 계산함
+// ---------------------------------------------------------------------------
+const SCORE_PROMPT = (job, title) => `직업: ${job}${title ? ` (가장 가까운 미국 직업: ${title})` : ''}
+이 직업이 하는 일 전체를 떠올리고, 아래 5가지가 일에서 차지하는 비중을 0~4 정수로 매기세요.
+0 = 거의 없음, 1 = 조금, 2 = 보통, 3 = 많음, 4 = 대부분
+- repetitive: 정해진 규칙대로 하는 반복 작업
+- information: 문서·숫자·자료 정리, 정보 찾기, 글·번역처럼 컴퓨터로 처리하는 일
+- physical: 현장에서 몸을 쓰거나 손으로 다루는 일
+- people: 사람을 직접 돌보고 마음을 살피거나 얼굴을 보고 소통하는 일
+- judgment: 새로운 아이디어를 내거나 책임지고 최종 판단하는 일
+JSON으로만 답하세요: {"repetitive":0,"information":0,"physical":0,"people":0,"judgment":0}`;
+
+export function scoreFromRubric(r) {
+    const v = (k) => Math.max(0, Math.min(4, Math.round(Number(r?.[k]) || 0)));
+    const ai = v('repetitive') + v('information');
+    const human = v('physical') + v('people') + v('judgment');
+    if (ai + human === 0) return null;
+    const pct = Math.round((100 * ai) / (ai + human) / 5) * 5; // 5점 단위
+    return Math.max(5, Math.min(90, pct));
+}
+
+const stableScores = new Map(); // 직업 이름 -> 점수 (같은 서버 안에서는 다시 묻지 않음)
+const scoreKey = (s) => String(s || '').replace(/\s/g, '').toLowerCase();
+
+async function stableScore(apiKey, job, title) {
+    const key = scoreKey(job);
+    if (!key) return null;
+    if (stableScores.has(key)) return stableScores.get(key);
+    try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: SCORE_PROMPT(String(job).slice(0, 40), String(title || '').slice(0, 80)) }] }],
+                generationConfig: { temperature: 0, topK: 1, seed: 7, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } }
+            })
+        });
+        if (!r.ok) return null;
+        const data = await r.json();
+        const score = scoreFromRubric(JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}'));
+        if (score == null) return null;
+        stableScores.set(key, score);
+        if (stableScores.size > 1000) stableScores.delete(stableScores.keys().next().value);
+        return score;
+    } catch { return null; }
+}
+
+// 결과에 공개 점수가 없으면 늘 같은 방식으로 계산한 점수로 바꿈 (실패하면 원래 값 유지)
+async function withStableScore(apiKey, text) {
+    let obj;
+    try { obj = JSON.parse(text); } catch { return text; }
+    if (!obj || !obj.job_name || obj.ai_score_source) return text;
+    const score = await stableScore(apiKey, obj.job_name, obj.onet_title_en);
+    if (score == null) return text;
+    obj.ai_replacement_score = score;
+    return JSON.stringify(obj);
+}
+
 const isResult = (text) => {
     try { const o = JSON.parse(text); return o && (o.stage === 'result' || o.job_name); } catch { return false; }
 };
@@ -243,8 +303,8 @@ export default async function handler(req, res) {
             ]);
             return res.status(200).json({
                 careerNetFound: !!careerNet, juniorFound: !!junior,
-                with: await attachSources(withRaw, { careerNet, junior, jobQuery: jobText }),
-                without: await attachSources(withoutRaw, { careerNet: null, junior: null, jobQuery: jobText })
+                with: await withStableScore(apiKey, await attachSources(withRaw, { careerNet, junior, jobQuery: jobText })),
+                without: await withStableScore(apiKey, await attachSources(withoutRaw, { careerNet: null, junior: null, jobQuery: jobText }))
             });
         }
 
@@ -267,7 +327,7 @@ export default async function handler(req, res) {
 
             const key = normalizeJob(job);
             const saved = cacheGet(key);
-            if (saved) return res.status(200).json({ result: await attachSources(saved.text, { careerNet: saved.careerNet, junior: saved.junior, jobQuery: job }), cached: true });
+            if (saved) return res.status(200).json({ result: await withStableScore(apiKey, await attachSources(saved.text, { careerNet: saved.careerNet, junior: saved.junior, jobQuery: job })), cached: true });
 
             let pending = inFlight.get(key);
             if (!pending) {
@@ -278,7 +338,7 @@ export default async function handler(req, res) {
                     const [careerNet, junior] = await Promise.all([lookupCareerNet(jobText), lookupJunior(jobText)]);
                     const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + juniorPrompt(junior) + careerNetPrompt(careerNet) + officialRules(junior, careerNet) }] }]);
                     if (isResult(raw)) cacheSet(key, raw, careerNet, junior); // 추가 질문은 저장하지 않음
-                    return attachSources(raw, { careerNet, junior, jobQuery: jobText });
+                    return withStableScore(apiKey, await attachSources(raw, { careerNet, junior, jobQuery: jobText }));
                 })()
                     .finally(() => inFlight.delete(key));
                 inFlight.set(key, pending);
@@ -302,7 +362,7 @@ export default async function handler(req, res) {
             role: msg.role === 'assistant' ? 'model' : 'user',
             parts: [{ text: String(msg.content || '').slice(0, msg.role === 'assistant' ? 4000 : 300) }]
         }));
-        const text = await attachSources(await callGemini(apiKey, geminiContents));
+        const text = await withStableScore(apiKey, await attachSources(await callGemini(apiKey, geminiContents)));
         return res.status(200).json({ result: text });
 
     } catch (error) {

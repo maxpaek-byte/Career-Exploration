@@ -222,7 +222,26 @@ export default async function handler(req, res) {
     };
 
     try {
-        const { job, messages, scoreFor } = req.body || {};
+        const { job, messages, scoreFor, compare } = req.body || {};
+
+        // 선생님용 비교: 같은 직업을 '커리어넷·주니어 자료 사용'과 '사용 안 함'으로 한 번씩 물어 나란히 돌려줌 (저장 안 함)
+        if (compare === true && typeof job === 'string' && job.trim()) {
+            if (job.length > 50) return res.status(200).json({ result: TOO_LONG_REPLY });
+            const screened = screenInput(job);
+            if (screened) return res.status(200).json({ result: screened });
+            if (rateLimited(clientIp(req))) return tooMany();
+            const jobText = job.trim().slice(0, 100);
+            const [careerNet, junior] = await Promise.all([lookupCareerNet(jobText), lookupJunior(jobText)]);
+            const [withRaw, withoutRaw] = await Promise.all([
+                callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + juniorPrompt(junior) + careerNetPrompt(careerNet) + officialRules(junior, careerNet) }] }]),
+                callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText }] }])
+            ]);
+            return res.status(200).json({
+                careerNetFound: !!careerNet, juniorFound: !!junior,
+                with: await attachSources(withRaw, { careerNet, junior, jobQuery: jobText }),
+                without: await attachSources(withoutRaw, { careerNet: null, junior: null, jobQuery: jobText })
+            });
+        }
 
         // 0) 미리 만든 직업 카드용: Gemini 없이 공개 자료 점수만 찾아 줌
         if (scoreFor && typeof scoreFor === 'object') {

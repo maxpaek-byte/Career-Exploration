@@ -14,6 +14,7 @@ const SYSTEM_PROMPT = `당신은 '코봇'이라는 귀엽고 친절한 로봇 �
 
 [말투]
 - 항상 한국어, 쉬운 단어, 친근한 해요체. 이모지 적극 활용. 긍정적 표현.
+- 한자(漢字)나 다른 나라 글자를 섞지 말고 한글로만 쓰세요.
 - 사용자가 질문한 직업에 대해서만 정확히 답변. 확실하지 않은 숫자(연봉, 통계)는 쓰지 않기.
 
 [안전 규칙 - 꼭 지키기]
@@ -145,8 +146,10 @@ function retryDelayFrom(data) {
     return Number.isFinite(sec) ? sec * 1000 : null;
 }
 
+const HAN = /[\u3400-\u9FFF\uF900-\uFAFF]/;
+
 async function callGemini(apiKey, contents) {
-    let waited = 0;
+    let waited = 0, hanRetried = false;
     for (let attempt = 1; ; attempt++) {
         const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`, {
             method: 'POST',
@@ -167,6 +170,8 @@ async function callGemini(apiKey, contents) {
             }
             const text = candidate?.content?.parts?.[0]?.text;
             if (!text) throw new Error('Gemini 응답이 비어 있어요.');
+            // 가끔 '탐험家'처럼 한자가 섞여 나오면 한 번 더 물어봄
+            if (HAN.test(text) && !hanRetried) { hanRetried = true; continue; }
             return text;
         }
 
@@ -195,7 +200,7 @@ export default async function handler(req, res) {
     // 상태 확인용: 공개 자료를 잘 불러오고 있는지 (비밀 정보는 내보내지 않음)
     if (req.method === 'GET' && req.query && req.query.status !== undefined) {
         const status = await sourcesStatus();
-        if (req.query.check !== undefined) status.careerNetCheck = await careerNetCheck();
+        if (req.query.check !== undefined) { const q = String(req.query.check || '').trim().slice(0, 20); status.careerNetCheck = await careerNetCheck(q && !screenInput(q) ? q : undefined); }
         return res.status(200).json(status);
     }
     if (req.method !== 'POST') {

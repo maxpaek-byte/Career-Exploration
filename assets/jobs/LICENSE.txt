@@ -1,4 +1,4 @@
-Job illustrations in this folder are from Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), converted to WebP.
+Job illustrations in this folder (people/, tools/ and robot.webp) are from Microsoft Fluent Emoji (https://github.com/microsoft/fluentui-emoji), converted to WebP.
 
     MIT License
 

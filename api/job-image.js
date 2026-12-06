@@ -59,8 +59,8 @@ async function generate(apiKey, job) {
         });
         if (!r.ok) {
             let detail = ''; try { detail = (await r.json())?.error?.message || ''; } catch {}
-            const err = new Error(`${model}: HTTP ${r.status} ${detail}`.slice(0, 300));
-            if (r.status === 404 || r.status === 400) { lastErr = err; continue; }
+            const err = new Error(`${model}: HTTP ${r.status} ${detail}`.slice(0, 1200));
+            if ([400, 403, 404, 429].includes(r.status)) { lastErr = lastErr ? new Error(lastErr.message + ' | ' + err.message) : err; continue; } // 다음 모델로
             throw err;
         }
         const data = await r.json();
@@ -82,7 +82,7 @@ export default async function handler(req, res) {
         if (req.query.test !== undefined && process.env.GEMINI_API_KEY && madeToday < DAILY_MAX) {
             madeToday++;
             try { const img = await generate(process.env.GEMINI_API_KEY, '탐험가'); test = { ok: true, model: workingModel, bytes: img.buf.length }; }
-            catch (e) { test = { ok: false, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 300) }; }
+            catch (e) { test = { ok: false, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 1200) }; }
         }
         return res.status(200).json({ test,
             enabled: String(process.env.JOB_IMAGE_GEN || '').toLowerCase() !== 'off',
@@ -125,7 +125,7 @@ export default async function handler(req, res) {
     try { return send(await pending); }
     catch (e) {
         console.error('job image failed:', e.message);
-        lastError = { at: new Date().toISOString(), job: key, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 300) };
+        lastError = { at: new Date().toISOString(), job: key, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 1200) };
         res.setHeader('Cache-Control', 'no-store');
         return res.status(404).end();
     }

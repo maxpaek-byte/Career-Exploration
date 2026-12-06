@@ -88,6 +88,13 @@
         .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; transition: stroke-dasharray 1.5s ease-out; }
         .percentage { fill: var(--navy); font-family: 'Jua', sans-serif; font-size: 0.5em; text-anchor: middle; }
         .float { animation: float 3.5s ease-in-out infinite; }
+        .job-art-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+        .job-art-pair { display: flex; align-items: flex-end; }
+        .job-art-person { width: 88px; height: 88px; }
+        .job-art-pair .job-art-person + .job-art-person { margin-left: -14px; }
+        .job-art-tool { width: 64px; height: 64px; margin-top: 10px; padding: 10px; border-radius: 9999px; background: #fff; box-shadow: 0 6px 16px rgba(29,79,124,.12); }
+        .job-art-made { width: 150px; height: 150px; border-radius: 28px; object-fit: cover; box-shadow: 0 8px 20px rgba(29,79,124,.12); }
+        @media (min-width: 640px) { .job-art-pair { flex-direction: column; align-items: center; } .job-art-pair .job-art-person + .job-art-person { margin-left: 0; margin-top: -6px; } }
         @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
         .typing-indicator span { display: inline-block; width: 8px; height: 8px; background-color: var(--accent); border-radius: 50%; margin: 0 2px; animation: typing 1.4s infinite ease-in-out both; }
         .typing-indicator span:nth-child(1) { animation-delay: -0.32s; } .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
@@ -132,15 +139,15 @@
             </div>
             <div class="glass p-4 md:p-6 max-w-md w-full mx-auto" data-parallax="-0.06">
                 <div class="crew-grid">
-                    <div class="cell"><img src="assets/jobs/doctor.webp" alt="의사"></div>
-                    <div class="cell"><img src="assets/jobs/firefighter.webp" alt="소방관"></div>
-                    <div class="cell"><img src="assets/jobs/scientist.webp" alt="과학자"></div>
-                    <div class="cell"><img src="assets/jobs/cook.webp" alt="요리사"></div>
+                    <div class="cell"><img src="assets/jobs/people/health-w.webp" alt="의사"></div>
+                    <div class="cell"><img src="assets/jobs/people/firefighter-w.webp" alt="소방관"></div>
+                    <div class="cell"><img src="assets/jobs/people/scientist-m.webp" alt="과학자"></div>
+                    <div class="cell"><img src="assets/jobs/people/cook-m.webp" alt="요리사"></div>
                     <div class="cell center"><img src="assets/jobs/robot.webp" alt="코봇" class="float"></div>
-                    <div class="cell"><img src="assets/jobs/teacher.webp" alt="선생님"></div>
-                    <div class="cell"><img src="assets/jobs/police.webp" alt="경찰관"></div>
-                    <div class="cell"><img src="assets/jobs/developer.webp" alt="개발자"></div>
-                    <div class="cell"><img src="assets/jobs/farmer.webp" alt="농부"></div>
+                    <div class="cell"><img src="assets/jobs/people/teacher-m.webp" alt="선생님"></div>
+                    <div class="cell"><img src="assets/jobs/people/police-w.webp" alt="경찰관"></div>
+                    <div class="cell"><img src="assets/jobs/people/tech-w.webp" alt="개발자"></div>
+                    <div class="cell"><img src="assets/jobs/people/farmer-m.webp" alt="농부"></div>
                 </div>
             </div>
         </section>
@@ -182,15 +189,15 @@
                 </div>
 
                 <div id="quick-select" class="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4 mb-6">
-                    <button type="button" onclick="selectJob('의사')" class="job-card lift"><span class="art"><img src="assets/jobs/doctor.webp" alt=""></span><span class="jc-label"><span class="name block">의사</span><span class="hint block">아픈 사람을 치료해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('선생님')" class="job-card lift"><span class="art"><img src="assets/jobs/teacher.webp" alt=""></span><span class="jc-label"><span class="name block">선생님</span><span class="hint block">배움을 도와줘요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('게임 개발자')" class="job-card lift"><span class="art"><img src="assets/jobs/developer.webp" alt=""></span><span class="jc-label"><span class="name block">게임 개발자</span><span class="hint block">재미있는 게임을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('유튜버')" class="job-card lift"><span class="art"><img src="assets/jobs/youtuber.webp" alt=""></span><span class="jc-label"><span class="name block">유튜버</span><span class="hint block">영상으로 이야기를 나눠요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('과학자')" class="job-card lift"><span class="art"><img src="assets/jobs/scientist.webp" alt=""></span><span class="jc-label"><span class="name block">과학자</span><span class="hint block">궁금한 걸 실험으로 밝혀요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('소방관')" class="job-card lift"><span class="art"><img src="assets/jobs/firefighter.webp" alt=""></span><span class="jc-label"><span class="name block">소방관</span><span class="hint block">불을 끄고 사람을 구해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('요리사')" class="job-card lift"><span class="art"><img src="assets/jobs/cook.webp" alt=""></span><span class="jc-label"><span class="name block">요리사</span><span class="hint block">맛있는 음식을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('스마트팜 농부')" class="job-card lift"><span class="art"><img src="assets/jobs/farmer.webp" alt=""></span><span class="jc-label"><span class="name block">스마트팜 농부</span><span class="hint block">기술로 농사를 지어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
-                    <button type="button" onclick="selectJob('우주비행사')" class="job-card lift sm:col-span-2 lg:col-span-1"><span class="art"><img src="assets/jobs/astronaut.webp" alt=""></span><span class="jc-label"><span class="name block">우주비행사</span><span class="hint block">우주를 탐험해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('의사')" class="job-card lift"><span class="art"><img src="assets/jobs/people/health-w.webp" alt=""></span><span class="jc-label"><span class="name block">의사</span><span class="hint block">아픈 사람을 치료해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('선생님')" class="job-card lift"><span class="art"><img src="assets/jobs/people/teacher-m.webp" alt=""></span><span class="jc-label"><span class="name block">선생님</span><span class="hint block">배움을 도와줘요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('게임 개발자')" class="job-card lift"><span class="art"><img src="assets/jobs/people/tech-w.webp" alt=""></span><span class="jc-label"><span class="name block">게임 개발자</span><span class="hint block">재미있는 게임을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('유튜버')" class="job-card lift"><span class="art"><img src="assets/jobs/people/singer-m.webp" alt=""></span><span class="jc-label"><span class="name block">유튜버</span><span class="hint block">영상으로 이야기를 나눠요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('과학자')" class="job-card lift"><span class="art"><img src="assets/jobs/people/scientist-w.webp" alt=""></span><span class="jc-label"><span class="name block">과학자</span><span class="hint block">궁금한 걸 실험으로 밝혀요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('소방관')" class="job-card lift"><span class="art"><img src="assets/jobs/people/firefighter-w.webp" alt=""></span><span class="jc-label"><span class="name block">소방관</span><span class="hint block">불을 끄고 사람을 구해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('요리사')" class="job-card lift"><span class="art"><img src="assets/jobs/people/cook-m.webp" alt=""></span><span class="jc-label"><span class="name block">요리사</span><span class="hint block">맛있는 음식을 만들어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('스마트팜 농부')" class="job-card lift"><span class="art"><img src="assets/jobs/people/farmer-w.webp" alt=""></span><span class="jc-label"><span class="name block">스마트팜 농부</span><span class="hint block">기술로 농사를 지어요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
+                    <button type="button" onclick="selectJob('우주비행사')" class="job-card lift sm:col-span-2 lg:col-span-1"><span class="art"><img src="assets/jobs/people/astronaut-m.webp" alt=""></span><span class="jc-label"><span class="name block">우주비행사</span><span class="hint block">우주를 탐험해요</span></span><span class="clicked-badge" aria-hidden="true"><i class="fas fa-check mr-1"></i>클릭됨</span></button>
                 </div>
 
                 <form id="chat-form" onsubmit="handleChatSubmit(event)" class="relative flex items-center gap-2">
@@ -572,25 +579,61 @@
             }, 300);
         }
 
-        // 직업 이름에 맞는 그림이 있으면 그림을, 없으면 이모지를 보여 줘요. (그림: Microsoft Fluent Emoji, MIT 라이선스)
+        // 직업 그림: 그 직업 일을 하는 여성과 남성을 함께 보여 주고, 직업 도구를 작은 그림으로 붙여요.
+        // (그림: Microsoft Fluent Emoji, MIT 라이선스) 준비된 그림이 없는 직업은 서버가 도구 그림을 새로 만들어요.
+        // [이름 규칙, 사람 그림, 도구 그림]  위에 있을수록 먼저 맞춰 봐요.
         const JOB_ART = [
-            [/의사|간호|약사|치료사|수의사/, 'doctor'], [/선생|교사|교수|강사/, 'teacher'],
-            [/개발자|프로그래머|엔지니어|코딩|데이터|AI/, 'developer'], [/유튜버|크리에이터|PD|영상|감독|방송/, 'youtuber'],
-            [/과학자|연구원|화학|생물/, 'scientist'], [/소방/, 'firefighter'], [/요리|셰프|제빵|파티시에|바리스타/, 'cook'],
-            [/농부|농업|스마트팜|어부/, 'farmer'], [/경찰|경호/, 'police'], [/정비|기계|자동차|수리/, 'mechanic'],
-            [/조종사|파일럿|승무원/, 'pilot'], [/우주/, 'astronaut'], [/화가|디자이너|작가|예술|만화|웹툰|일러스트/, 'artist'],
-            [/가수|배우|아이돌|음악|연예|댄서/, 'singer'], [/판사|변호사|검사/, 'judge'], [/건설|건축|목수/, 'construction'],
-            [/회사원|공무원|회계|은행|사무/, 'office']
+            [/간호/, 'health', 'syringe'], [/약사/, 'health', 'pill'], [/수의사|동물병원/, 'health', 'dog-face'], [/치과|치위생/, 'health', 'tooth'],
+            [/응급|구급|구조/, 'health', 'ambulance'], [/치료사|재활|물리치료/, 'health', 'adhesive-bandage'], [/보건교사/, 'teacher', 'adhesive-bandage'],
+            [/의사|의학|한의사|외과|내과|소아과/, 'health', 'stethoscope'],
+            [/사서|도서관/, 'office', 'open-book'], [/선생|교사|교수|강사|보육|유치원|교육/, 'teacher', 'books'],
+            [/게임/, 'tech', 'video-game'], [/로봇/, 'tech', 'robot'], [/인공위성|항공우주/, 'scientist', 'satellite'],
+            [/개발자|프로그래머|코딩|소프트웨어|데이터|AI|인공지능|보안|해커|IT/, 'tech', 'laptop'],
+            [/유튜버|크리에이터|인플루언서|스트리머/, 'singer', 'video-camera'], [/PD|감독|영화|영상|촬영/, 'office', 'movie-camera'],
+            [/아나운서|방송인|성우/, 'office', 'studio-microphone'], [/기자|언론/, 'office', 'newspaper'],
+            [/천문|우주과학/, 'scientist', 'telescope'], [/환경|기후|에너지/, 'scientist', 'recycling-symbol'], [/화학|약학|연구원|과학자|생물|물리|유전/, 'scientist', 'microscope'],
+            [/우주/, 'astronaut', 'rocket'], [/소방/, 'firefighter', 'fire-engine'], [/경찰/, 'police', 'police-car'],
+            [/탐정|수사|형사|프로파일러/, 'detective', 'magnifying-glass-tilted-left'], [/군인|경호|경비|보안요원/, 'guard', 'shield'],
+            [/제빵|파티시에|베이커/, 'cook', 'bread'], [/제과|디저트/, 'cook', 'shortcake'], [/바리스타|카페/, 'cook', 'hot-beverage'], [/요리|셰프|조리/, 'cook', 'fork-and-knife-with-plate'],
+            [/어부|어업|수산/, 'farmer', 'fish'], [/축산|목장/, 'farmer', 'cow-face'], [/스마트팜|농부|농업|원예/, 'farmer', 'seedling'],
+            [/전기|전기기사/, 'mechanic', 'high-voltage'], [/정비|수리|기계|자동차/, 'mechanic', 'wrench'],
+            [/조종사|파일럿|승무원|항공/, 'pilot', 'airplane'], [/기관사|철도/, 'pilot', 'high-speed-train'], [/선장|항해|선원/, 'pilot', 'ship'],
+            [/패션|의상/, 'artist', 'thread'], [/디자이너|디자인/, 'artist', 'paintbrush'], [/화가|미술|예술가|일러스트|만화|웹툰|조각/, 'artist', 'artist-palette'],
+            [/작곡|프로듀서|DJ/, 'singer', 'headphone'], [/연주|피아니스트|바이올린|오케스트라/, 'singer', 'violin'], [/배우|연기|뮤지컬/, 'singer', 'performing-arts'],
+            [/가수|아이돌|음악|싱어/, 'singer', 'musical-note'], [/댄서|무용|발레|안무/, 'dancer', 'ballet-shoes'],
+            [/운동선수|선수|축구|야구|농구|배구|체육|코치/, 'athlete', 'trophy'],
+            [/판사|변호사|검사|법/, 'judge', 'balance-scale'], [/건축가/, 'office', 'classical-building'], [/건설|목수|건축|토목/, 'construction', 'building-construction'],
+            [/공장|생산|제조/, 'factory', 'factory'], [/택배|배달|물류|운전/, 'office', 'delivery-truck'],
+            [/작가|소설|시인|웹소설|편집/, 'office', 'memo'], [/통역|번역|외교|여행/, 'office', 'globe-showing-asia-australia'],
+            [/상담|심리|사회복지/, 'office', 'speech-balloon'], [/미용|헤어|네일|메이크업/, 'artist', 'scissors'],
+            [/은행|금융|투자|경제/, 'office', 'bank'], [/회계|세무/, 'office', 'money-bag'], [/발명|아이디어/, 'scientist', 'light-bulb'],
+            [/회사원|공무원|사무|경영|마케팅/, 'office', 'briefcase']
         ];
+        // 사람 모양 이모지는 성별 중립 모양으로 바꿔요 (👨‍⚕️ → 🧑‍⚕️)
+        const neutralEmoji = (e) => String(e || '').replace(/[\u{1F468}\u{1F469}]/gu, '\u{1F9D1}').replace(/‍[♀♂]️?/g, '');
+        const artImg = (src, cls) => { const img = document.createElement('img'); img.src = src; img.alt = ''; img.className = cls; img.decoding = 'async'; return img; };
+        let artTurn = 0;
         function setJobArt(name, emoji) {
             const box = document.getElementById('job-art'); box.innerHTML = '';
             const hit = JOB_ART.find(([re]) => re.test(String(name || '')));
+            const wrap = document.createElement('div'); wrap.className = 'job-art-wrap';
             if (hit) {
-                const img = document.createElement('img'); img.src = `assets/jobs/${hit[1]}.webp`; img.alt = ''; img.className = 'w-28 h-28 md:w-36 md:h-36';
-                box.appendChild(img);
-            } else {
-                const span = document.createElement('span'); span.className = 'text-7xl'; span.textContent = emoji || '✨'; box.appendChild(span);
+                const pair = document.createElement('div'); pair.className = 'job-art-pair';
+                // 여성·남성을 함께 보여 주고, 순서도 번갈아 바꿔요
+                const order = (artTurn++ % 2) ? ['m', 'w'] : ['w', 'm'];
+                order.forEach(g => pair.appendChild(artImg(`assets/jobs/people/${hit[1]}-${g}.webp`, 'job-art-person')));
+                wrap.appendChild(pair);
+                const tool = document.createElement('div'); tool.className = 'job-art-tool';
+                tool.appendChild(artImg(`assets/jobs/tools/${hit[2]}.webp`, 'w-full h-full')); wrap.appendChild(tool);
+                box.appendChild(wrap);
+                return;
             }
+            // 준비된 그림이 없으면: 이모지를 먼저 보여 주고, 서버가 새로 만든 그림이 오면 바꿔요
+            const span = document.createElement('span'); span.className = 'text-7xl'; span.textContent = neutralEmoji(emoji) || '✨'; box.appendChild(span);
+            const job = String(name || '').trim();
+            if (!job || job.length > 20) return;
+            const img = artImg(`/api/job-image?job=${encodeURIComponent(job)}`, 'job-art-made');
+            img.onload = () => { if (box.contains(span)) { box.innerHTML = ''; wrap.appendChild(img); box.appendChild(wrap); } };
         }
 
         function animateGauge(score) {

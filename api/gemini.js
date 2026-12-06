@@ -47,7 +47,7 @@ ${ANTHROPIC_RESEARCH.summary}
   "placeholder": "입력창 힌트 (question일때만)",
   "skip_button": "건너뛰기 버튼 (question일때만)",
   "job_name": "직업명 (result일때만)",
-  "job_emoji": "관련 이모지, 사람 모양이면 성별 중립 이모지 (result일때만)",
+  "job_emoji": "이 직업의 도구를 나타내는 사물 이모지 1개 (예: 🩺, 🧪, 🚒). 사람 모양 이모지는 쓰지 않기 (result일때만)",
   "job_description": "직업 한 줄 설명 (result일때만)",
   "ai_replacement_score": 숫자(0-100) (result일때만),
   "ai_score_reason": "점수에 대한 이유 (result일때만)",
@@ -82,7 +82,7 @@ const BAD_WORD_REPLY = reply('고운 말로 다시 물어봐 줄래요? 😊 어
 const BLOCKED_REPLY = reply('음... 그 이야기는 코봇이 도와주기 어려워요 🙏 대신 관심 있는 직업을 하나 알려줄래요?');
 const TOO_LONG_REPLY = reply('조금만 짧게 말해 줄래요? ✂️ 직업 이름이나 한두 문장이면 충분해요!');
 
-function screenInput(text) {
+export function screenInput(text) {
     const t = String(text || '');
     if (PII_PATTERNS.some((re) => re.test(t))) return PII_REPLY;
     const squashed = t.replace(/[\s.,!?~_-]/g, '').toLowerCase();

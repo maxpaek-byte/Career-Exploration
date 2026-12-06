@@ -5,7 +5,7 @@
 // - Gemini 한도 초과(429)·과부하(503) 때는 잠시 기다렸다가 자동으로 다시 시도합니다.
 // - 개인정보·욕설은 Gemini에 보내기 전에 걸러내고, Gemini 안전 필터도 가장 엄격하게 씁니다.
 
-import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, lookupJunior, juniorPrompt, careerNetCheck, attachSources, lookupWr, findExposure, resolveOccupation, sourcesStatus } from '../lib/sources.js';
+import { ANTHROPIC_RESEARCH, lookupCareerNet, careerNetPrompt, lookupJunior, juniorPrompt, officialRules, careerNetCheck, attachSources, lookupWr, findExposure, resolveOccupation, sourcesStatus } from '../lib/sources.js';
 
 const MODEL = 'gemini-2.5-flash';
 
@@ -252,7 +252,7 @@ export default async function handler(req, res) {
                     const jobText = job.trim().slice(0, 100);
                     // 키가 없거나 못 찾으면 null (두 자료를 동시에 조회)
                     const [careerNet, junior] = await Promise.all([lookupCareerNet(jobText), lookupJunior(jobText)]);
-                    const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + juniorPrompt(junior) + careerNetPrompt(careerNet) }] }]);
+                    const raw = await callGemini(apiKey, [{ role: 'user', parts: [{ text: jobText + juniorPrompt(junior) + careerNetPrompt(careerNet) + officialRules(junior, careerNet) }] }]);
                     if (isResult(raw)) cacheSet(key, raw, careerNet, junior); // 추가 질문은 저장하지 않음
                     return attachSources(raw, { careerNet, junior, jobQuery: jobText });
                 })()

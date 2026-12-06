@@ -12,6 +12,7 @@ export const config = { maxDuration: 60 };
 
 const MODELS = [process.env.JOB_IMAGE_MODEL, 'gemini-3.1-flash-image', 'gemini-2.5-flash-image'].filter(Boolean);
 let workingModel = null;
+let lastError = null; // { at, job, message }  — /api/job-image?status 로 확인
 
 const DAILY_MAX = Number(process.env.JOB_IMAGE_DAILY_MAX || 100);
 let day = '', madeToday = 0;
@@ -56,8 +57,12 @@ async function generate(apiKey, job) {
                 generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '1:1' } }
             })
         });
-        if (r.status === 404 || r.status === 400) { lastErr = new Error(`${model}: HTTP ${r.status}`); continue; }
-        if (!r.ok) throw new Error(`${model}: HTTP ${r.status}`);
+        if (!r.ok) {
+            let detail = ''; try { detail = (await r.json())?.error?.message || ''; } catch {}
+            const err = new Error(`${model}: HTTP ${r.status} ${detail}`.slice(0, 300));
+            if (r.status === 404 || r.status === 400) { lastErr = err; continue; }
+            throw err;
+        }
         const data = await r.json();
         const parts = data?.candidates?.[0]?.content?.parts || [];
         const img = parts.find((p) => p.inlineData && /^image\//.test(p.inlineData.mimeType || ''));
@@ -70,6 +75,21 @@ async function generate(apiKey, job) {
 
 export default async function handler(req, res) {
     if (req.method !== 'GET') return res.status(405).end();
+    // 상태 확인: 그림 만들기가 왜 실패했는지 (비밀 정보는 내보내지 않음)
+    if (req.query && req.query.status !== undefined) {
+        // ?status&test : 그 자리에서 한 장 만들어 보고 성공/실패 이유를 알려 줌 (서버가 여러 대라 lastError가 비어 있을 수 있어서)
+        let test;
+        if (req.query.test !== undefined && process.env.GEMINI_API_KEY && madeToday < DAILY_MAX) {
+            madeToday++;
+            try { const img = await generate(process.env.GEMINI_API_KEY, '탐험가'); test = { ok: true, model: workingModel, bytes: img.buf.length }; }
+            catch (e) { test = { ok: false, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 300) }; }
+        }
+        return res.status(200).json({ test,
+            enabled: String(process.env.JOB_IMAGE_GEN || '').toLowerCase() !== 'off',
+            apiKeySet: !!process.env.GEMINI_API_KEY,
+            models: MODELS, workingModel, madeToday, dailyMax: DAILY_MAX, lastError
+        });
+    }
     if (String(process.env.JOB_IMAGE_GEN || '').toLowerCase() === 'off') return res.status(404).end();
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return res.status(404).end();
@@ -105,6 +125,7 @@ export default async function handler(req, res) {
     try { return send(await pending); }
     catch (e) {
         console.error('job image failed:', e.message);
+        lastError = { at: new Date().toISOString(), job: key, message: String(e.message || e).replace(/key=[^&\s]+/g, 'key=***').slice(0, 300) };
         res.setHeader('Cache-Control', 'no-store');
         return res.status(404).end();
     }
